@@ -1,0 +1,126 @@
+---
+const items = [
+  {
+    title: 'Follow-up questions',
+    body: 'One agent can greet, search, and search again before it answers with citations.',
+    icon: 'M3 5h10v6H8l-3 2.5V11H3zM6 8h4',
+  },
+  {
+    title: 'Your choice of models',
+    body: 'Bring an OpenRouter or OpenAI key. Each organization picks its chat and embedding models.',
+    icon: 'M8 2.5 13 5.25v5.5L8 13.5 3 10.75v-5.5zM3 5.25 8 8l5-2.75M8 8v5.5',
+  },
+  {
+    title: 'Organizations and roles',
+    body: 'Each organization has its own sources, settings and members: owner, admin or member.',
+    icon: 'M6 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-3.5 5c0-1.9 1.6-3.2 3.5-3.2s3.5 1.3 3.5 3.2M11 7.5a1.7 1.7 0 1 0 0-3.4m1 8.4c0-1.5-.6-2.6-1.8-3.1',
+  },
+  {
+    title: 'Background jobs',
+    body: 'Watch indexing, question generation and evaluation runs, read errors and retry.',
+    icon: 'M8 3a5 5 0 1 0 5 5M8 5.5V8l1.75 1.25M13 3v2.5h-2.5',
+  },
+  {
+    title: 'Keys and rate limits',
+    body: 'API keys are shown once and stored as digests. Public endpoints are rate limited.',
+    icon: 'M10 3.5a2.5 2.5 0 1 1-1.7 4.3L3.5 12.5H2.5v-1.5L7.2 6.3A2.5 2.5 0 0 1 10 3.5Z',
+  },
+  {
+    title: 'Citations on your terms',
+    body: 'Decide whether visitors see the sources behind each answer. You always do.',
+    icon: 'M4 3.5h6l2 2V12.5H4zM6 7h4M6 9.5h4',
+  },
+];
+---
+<section class="section">
+  <div class="wrap">
+    <div class="intro" data-reveal>
+      <h2>And the parts you would otherwise build yourself</h2>
+      <p>The plumbing a production assistant needs, already in the box.</p>
+    </div>
+    <ul class="grid">
+      {items.map((item) => (
+        <li data-reveal>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="18" height="18"><path d={item.icon} fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <h3>{item.title}</h3>
+          <p>{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--rule);
+    overflow: hidden;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1.75rem;
+    background: var(--paper);
+    transition: background-color 200ms;
+  }
+  li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 400ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  li:hover {
+    background: #fbfbfd;
+  }
+  li:hover::after {
+    transform: scaleX(1);
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid rgb(43 95 227 / 0.25);
+    border-radius: 6px;
+    background: #eef3ff;
+    color: var(--blue);
+    transition: transform 300ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  li:hover .icon {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  h3 {
+    font-size: 1.0625rem;
+  }
+  p {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 60rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 34rem) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

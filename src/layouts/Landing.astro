@@ -36,5 +36,20 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer />
+    <script>
+      import {gsap, MOTION, ScrollTrigger} from '../scripts/motion';
+
+      // Anything marked data-reveal rises into place the first time it scrolls into view.
+      gsap.matchMedia().add(MOTION, () => {
+        gsap.set('[data-reveal]', {autoAlpha: 0, y: 28});
+        ScrollTrigger.batch('[data-reveal]', {
+          start: 'top 88%',
+          once: true,
+          onEnter: (batch) => gsap.to(batch, {autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08}),
+        });
+      });
+      // Fonts and images change the page height after load, so measure the scroll positions again.
+      window.addEventListener('load', () => ScrollTrigger.refresh());
+    </script>
   </body>
 </html>

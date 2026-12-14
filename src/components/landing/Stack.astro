@@ -1,0 +1,83 @@
+---
+// The open-source pieces AskBase is built on and the services it connects to, scrolling past as a ribbon.
+const stack = ['FastAPI', 'LangGraph', 'Qdrant', 'PostgreSQL', 'Redis', 'Celery', 'React', 'Ragas', 'Docker', 'OpenRouter', 'OpenAI', 'Firecrawl', 'Context.dev'];
+---
+<section class="stack" aria-labelledby="stack-title">
+  <div class="wrap row">
+    <p id="stack-title">Built on open tools, connected to the models you choose</p>
+    <div class="track">
+      <ul class="belt">
+        {stack.map((name) => <li>{name}</li>)}
+      </ul>
+      <ul class="belt" aria-hidden="true">
+        {stack.map((name) => <li>{name}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--canvas);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+  }
+  p {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .track {
+    display: flex;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .belt {
+    display: flex;
+    flex: none;
+    gap: 3rem;
+    padding: 0 1.5rem;
+    list-style: none;
+  }
+  li {
+    color: var(--ink-soft);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .belt {
+      animation: belt 40s linear infinite;
+    }
+    .track:hover .belt {
+      animation-play-state: paused;
+    }
+    @keyframes belt {
+      to {
+        transform: translateX(-100%);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .belt {
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+    .belt[aria-hidden] {
+      display: none;
+    }
+  }
+  @media (max-width: 48rem) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+</style>

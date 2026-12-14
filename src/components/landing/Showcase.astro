@@ -1,0 +1,1698 @@
+---
+import {Image} from 'astro:assets';
+import mark from '../../assets/mark.svg?url';
+import ingestion from '../../assets/screenshots/ingestion.png';
+import inspector from '../../assets/screenshots/inspector.png';
+import questions from '../../assets/screenshots/questions.png';
+import releases from '../../assets/screenshots/releases.png';
+import visitors from '../../assets/screenshots/visitors.png';
+
+// A guided tour of the whole workflow. On wide screens the section pins and scrolling plays each chapter; on narrow
+// screens, or when reduced motion is asked for, the chapters stack and show their finished state.
+const chapters = [
+  {
+    id: 'knowledge',
+    label: 'Knowledge',
+    title: 'Bring every document and page',
+    body: 'Upload PDF, Markdown and text files, or import website pages. AskBase indexes them into a private draft.',
+    link: {href: '/docs/guides/sources/', label: 'Adding sources'},
+  },
+  {
+    id: 'answers',
+    label: 'Cited answers',
+    title: 'Every answer shows its source',
+    body: 'The agent searches, reads and answers with numbered citations. The inspector shows exactly what it saw.',
+    link: {href: '/docs/guides/chat/', label: 'Chat and the inspector'},
+  },
+  {
+    id: 'tools',
+    label: 'Custom tools',
+    title: 'Give the agent your own tools',
+    body: 'Register a Python operation with a strict schema. Web tools are built in. Tools run in draft chat.',
+    link: {href: '/docs/develop/adding-tools/', label: 'Adding a tool'},
+  },
+  {
+    id: 'evaluations',
+    label: 'Evaluations',
+    title: 'Measure quality before you publish',
+    body: 'Run approved questions against the draft or any release. Ragas scores answers, Recall, MRR and nDCG score retrieval.',
+    link: {href: '/docs/guides/evaluations/', label: 'How evaluations work'},
+  },
+  {
+    id: 'releases',
+    label: 'Releases',
+    title: 'Visitors only see what you publish',
+    body: 'Publishing copies the draft into a fixed release and points visitors at it. Roll back by moving the pointer.',
+    link: {href: '/docs/guides/publishing/', label: 'Publishing'},
+  },
+  {
+    id: 'share',
+    label: 'Share',
+    title: 'Put it where people ask',
+    body: 'A hosted page, a chat widget for your website or a JSON API. All three answer from the live release.',
+    link: {href: '/docs/guides/widget/', label: 'Set up the widget'},
+  },
+  {
+    id: 'visitors',
+    label: 'Visitor history',
+    title: 'Turn real questions into tests',
+    body: 'Read every visitor answer with its rating, then promote a question into an evaluation.',
+    link: {href: '/docs/guides/visitors/', label: 'Visitor history'},
+  },
+];
+
+const shots = {
+  knowledge: {image: ingestion, url: 'ingestion', alt: 'Ingestion page listing three indexed documents, each marked Ready'},
+  answers: {image: inspector, url: 'chat', alt: 'Chat with the retrieval inspector open, listing passages with their ranks and similarity scores'},
+  evaluations: {image: questions, url: 'evaluations/questions', alt: 'Evaluation questions list with review status for each question'},
+  releases: {image: releases, url: 'releases', alt: 'Releases page with the live release, its models and the list of kept releases'},
+  visitors: {image: visitors, url: 'visitors', alt: 'Visitor conversations with status and feedback for each one'},
+} as const;
+type Shot = keyof typeof shots;
+const isShot = (id: string): id is Shot => id in shots;
+
+// Spotlights and cursors are placed in percentages of the screenshot, so they stay on their target at any size.
+const spots: Record<string, Array<[number, number, number, number]>> = {
+  knowledge: [[18.2, 26, 79.4, 5.6]],
+  answers: [
+    [35.1, 35.9, 15.8, 3.4],
+    [76.6, 20, 22, 20.4],
+  ],
+  evaluations: [[74.7, 12.6, 10.3, 4.2]],
+  releases: [[87.1, 10.1, 10.6, 4.4]],
+  visitors: [[18.2, 31.6, 79.4, 5.6]],
+};
+const cursors: Record<string, [number, number]> = {evaluations: [81, 16], releases: [93, 14]};
+
+// A tiny one-pass highlighter for the code shown in the scenes.
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const tokens = /(#.*$)|("[^"]*")|\b(class|lambda|def|return)\b|\b(Operation|BaseModel|ConfigDict|Order|int)\b/g;
+const highlight = (line: string) =>
+  escape(line).replace(tokens, (match, comment, string, keyword) =>
+    `<i class="${comment ? 'c' : string ? 's' : keyword ? 'k' : 't'}">${match}</i>`,
+  );
+const code = `class Order(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    number: int
+
+Operation(
+    operation_id="shop.order",
+    name="look_up_order",
+    description="Read the status of an order.",
+    schema=Order,  # the only input the model sets
+    check_access=check_access,
+    execute=look_up,  # your code
+)`.split('\n');
+
+const json = `{
+  "answer": "The trial is 21 days. [1]",
+  "status": "answered",
+  "citations": [{
+    "id": 1,
+    "filename": "support-handbook.md",
+    "chunk": 1
+  }],
+  "release": 2
+}`.split('\n');
+const highlightJson = (line: string) =>
+  escape(line).replace(/("[^"]*")(\s*:)?|\b(\d+)\b/g, (match, string, colon, number) =>
+    string ? `<i class="${colon ? 'k' : 's'}">${string}</i>${colon ?? ''}` : `<i class="t">${number}</i>`,
+  );
+
+const ranks = [
+  {rank: 1, chunk: 1, score: 0.479, cited: true},
+  {rank: 2, chunk: 3, score: 0.333},
+  {rank: 3, chunk: 5, score: 0.298},
+  {rank: 4, chunk: 7, score: 0.264},
+];
+const ragas = [
+  ['Faithfulness', 0.94],
+  ['Factual correctness', 0.88],
+  ['Context precision', 0.83],
+  ['Context recall', 0.91],
+] as const;
+const retrieval = [
+  ['Recall@5', '0.86'],
+  ['MRR@5', '0.79'],
+  ['nDCG@5', '0.81'],
+];
+const compare = [
+  ['Faithfulness', '0.94', '0.89'],
+  ['Context recall', '0.91', '0.84'],
+  ['Recall@5', '0.86', '0.80'],
+];
+const webTools = ['Search', 'News', 'Read page', 'Map site', 'Crawl', 'Research'];
+const rail = [
+  {number: 3, name: 'New refund policy', fresh: true},
+  {number: 2, name: 'Support policies'},
+  {number: 1, name: 'Launch handbook'},
+];
+const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 8.5-6.2 1.3L10 19z" fill="#141416" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" /></svg>';
+---
+<section class="section showcase" id="features" data-showcase>
+  <div class="wrap tour">
+    <div class="intro" data-reveal>
+      <p class="eyebrow">A tour of AskBase</p>
+      <h2>From a folder of documents to an assistant people trust</h2>
+      <p>Seven steps, one workflow. Every screen is the real app with sample data.</p>
+    </div>
+
+    <div class="pinbox" data-pin>
+      <ol class="tabs" aria-label="Chapters">
+        {chapters.map((chapter, index) => (
+          <li>
+            <a href={`#${chapter.id}`} data-tab={chapter.id} data-state={index === 0 ? 'current' : 'next'}>
+              <span class="track" aria-hidden="true"><span data-fill></span></span>
+              <span class="n">0{index + 1}</span>
+              <span class="label">{chapter.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      {chapters.map((chapter, index) => (
+        <article class="chapter" id={chapter.id} data-chapter={chapter.id}>
+          <div class="copy" data-copy>
+            <h3><span class="num">0{index + 1}</span>{chapter.title}</h3>
+            <p>{chapter.body} <a href={chapter.link.href}>{chapter.link.label}&nbsp;→</a></p>
+          </div>
+
+          <div class="scene" data-scene={chapter.id}>
+            <div class="rig">
+              <figure class="frame">
+                <div class="bar" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                  <span>{chapter.id === 'share' ? 'larkwell.com/help' : chapter.id === 'tools' ? 'tools/shop.py' : `127.0.0.1:8000/${isShot(chapter.id) ? shots[chapter.id].url : ''}`}</span>
+                </div>
+                <div class:list={['screen', {board: chapter.id === 'tools', site: chapter.id === 'share'}]}>
+                  {isShot(chapter.id) && (
+                    <Image src={shots[chapter.id].image} alt={shots[chapter.id].alt} widths={[640, 960, 1400, 1800]} sizes="(max-width: 64rem) 100vw, 960px" />
+                  )}
+                  {(spots[chapter.id] ?? []).map(([x, y, w, h]) => (
+                    <span class="spot" style={`--x:${x}%;--y:${y}%;--w:${w}%;--h:${h}%`} data-spot></span>
+                  ))}
+                  {cursors[chapter.id] && (
+                    <span class="cursor" style={`--x:${cursors[chapter.id][0]}%;--y:${cursors[chapter.id][1]}%`} data-cursor aria-hidden="true">
+                      <span class="ripple" data-ripple></span>
+                      <Fragment set:html={cursorIcon} />
+                    </span>
+                  )}
+
+                  {chapter.id === 'tools' && (
+                    <>
+                      <div class="code" data-code>
+                        <pre aria-label="A tool defined as an Operation in Python">{code.map((line) => <span class="ln" set:html={highlight(line) || ' '} />)}</pre>
+                      </div>
+                      <ol class="trace" aria-label="How the agent uses the tool">
+                        <li data-step><span class="who">Visitor asks</span>Where is order 4821?</li>
+                        <li data-step>
+                          <span class="who">Agent calls</span>
+                          <code><b>look_up_order</b>(number=<em>4821</em>)</code>
+                          <ul>
+                            <li data-check>Input matches the schema</li>
+                            <li data-check>Access checked again</li>
+                            <li data-check>Within the reply budget</li>
+                          </ul>
+                        </li>
+                        <li data-step><span class="who">Tool returns</span><code>{'{"status": "shipped"}'}</code></li>
+                        <li data-step><span class="who">Answer</span>Order 4821 has shipped. <span class="cite">1</span></li>
+                      </ol>
+                      <div class="web" data-web>
+                        <p><strong>Built-in web tools</strong> <span class="soft">Firecrawl or Context.dev</span></p>
+                        <ul>{webTools.map((tool) => <li data-chip>{tool}</li>)}</ul>
+                      </div>
+                    </>
+                  )}
+
+                  {chapter.id === 'share' && (
+                    <div class="page" aria-hidden="true">
+                      <div class="page-nav"><strong>Larkwell</strong><span></span><span></span><span></span><em>Sign in</em></div>
+                      <div class="page-hero">
+                        <p class="page-title">How can we help?</p>
+                        <p class="page-search">Search the help center</p>
+                      </div>
+                      <div class="page-cards">{Array.from({length: 6}, () => <span><i></i><i></i><i></i></span>)}</div>
+                      <div class="widget" data-widget>
+                        <p class="w-head"><img src={mark} alt="" width="18" height="18" /> Larkwell assistant <span class="soft">Release #2</span></p>
+                        <div class="w-body">
+                          <p class="w-ask" data-w-ask>How long is the trial?</p>
+                          <p class="w-dots" data-w-dots><i></i><i></i><i></i></p>
+                          <p class="w-answer" data-w-answer>
+                            {'New workspaces get a 21-day trial of the Team plan. A credit card is optional.'.split(' ').map((word) => <span class="word">{word} </span>)}
+                            <span class="cite" data-w-cite>1</span>
+                          </p>
+                          <p class="w-source" data-w-source><span class="cite">1</span> support-handbook.md</p>
+                        </div>
+                        <p class="w-input">Ask a question…</p>
+                      </div>
+                      <span class="launcher" data-launcher>
+                        <svg viewBox="0 0 16 16" width="20" height="20"><path d="M3 4h10v6.5H7L4 13v-2.5H3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>
+                      </span>
+                      <span class="cursor" style="--x:93.5%;--y:91%" data-cursor>
+                        <span class="ripple" data-ripple></span>
+                        <Fragment set:html={cursorIcon} />
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </figure>
+
+              {chapter.id === 'knowledge' && (
+                <>
+                  <ul class="ov l t files" aria-hidden="true">
+                    <li data-file><span class="ext pdf">PDF</span> pricing-faq.pdf</li>
+                    <li data-file><span class="ext md">MD</span> support-handbook.md</li>
+                    <li data-file><span class="ext web">URL</span> larkwell.com/help</li>
+                  </ul>
+                  <div class="ov r b card" data-card>
+                    <p class="ov-head"><span class="mono">support-handbook.md</span></p>
+                    <div class="blocks" aria-hidden="true">{Array.from({length: 7}, (_, i) => <span style={`--h:${[62, 88, 54, 100, 76, 48, 70][i]}%`} data-block></span>)}</div>
+                    <p class="big"><span data-count="7">7</span> passages</p>
+                    <p class="ov-foot"><span class="badge good" data-pop>Ready</span> In the draft collection</p>
+                  </div>
+                </>
+              )}
+
+              {chapter.id === 'answers' && (
+                <>
+                  <div class="ov l t card" data-card>
+                    <p class="ov-head"><strong>Agent steps</strong><span class="soft">21 ms</span></p>
+                    <ol class="steps">
+                      <li data-row><span class="dot"></span>Search knowledge <span class="soft">5 results</span></li>
+                      <li data-row><span class="dot"></span>Read the top passages</li>
+                      <li data-row><span class="dot"></span>Answer with citation <span class="cite">1</span></li>
+                    </ol>
+                  </div>
+                  <div class="ov l b card wide" data-card>
+                    <p class="ov-head"><strong>Retrieval inspector</strong><span class="soft">20 ms · 5 passages</span></p>
+                    <ol class="ranks">
+                      {ranks.map((row) => (
+                        <li data-row>
+                          <span class="mono soft">#{row.rank}</span>
+                          <span>Chunk {row.chunk}</span>
+                          <span class="meter"><span style={`--v:${row.score / 0.5}`} data-meter></span></span>
+                          <span class="mono">{row.score.toFixed(3)}</span>
+                          {row.cited ? <span class="badge good">Cited</span> : <span class="badge plain">Sent</span>}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </>
+              )}
+
+              {chapter.id === 'evaluations' && (
+                <>
+                  <div class="ov l b card wide" data-card>
+                    <p class="ov-head"><strong>Report · Draft</strong><span class="tag">Sample</span></p>
+                    <div class="progress"><span data-progress></span></div>
+                    <p class="soft small"><span data-count="4">4</span> of 4 approved questions</p>
+                    <dl class="ragas">
+                      {ragas.map(([label, value]) => (
+                        <div data-row>
+                          <dt>{label}</dt>
+                          <dd><span class="meter"><span style={`--v:${value}`} data-meter></span></span><span class="mono" data-count={value.toFixed(2)}>{value.toFixed(2)}</span></dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <dl class="retrieval">
+                      {retrieval.map(([label, value]) => (
+                        <div data-row>
+                          <dt>{label}</dt>
+                          <dd data-count={value}>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                  <div class="ov r b card" data-card>
+                    <p class="ov-head"><strong>Draft vs release #2</strong><span class="tag">Sample</span></p>
+                    <table class="compare">
+                      <thead><tr><th></th><th>Draft</th><th>#2</th></tr></thead>
+                      <tbody>
+                        {compare.map(([label, draft, release]) => (
+                          <tr data-row><th>{label}</th><td>{draft}</td><td class="soft">{release}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p class="up" data-pop>The draft scores higher on each one</p>
+                  </div>
+                </>
+              )}
+
+              {chapter.id === 'releases' && (
+                <>
+                  <div class="ov l t card" data-card>
+                    <p class="ov-head"><strong>Draft</strong><span class="badge plain">Private</span></p>
+                    <ul class="changes">
+                      <li data-row><b class="add">+</b> refund-policy.md</li>
+                      <li data-row><b class="mod">~</b> support-handbook.md</li>
+                    </ul>
+                    <p class="soft small">Tested in chat and evaluated. Visitors cannot see it yet.</p>
+                  </div>
+                  <div class="ov r b card" data-card>
+                    <p class="ov-head"><strong>Releases</strong><span class="soft small">Each is a fixed copy</span></p>
+                    <div class="rail">
+                      <ol>
+                        {rail.map((release) => (
+                          <li class:list={{fresh: release.fresh}} data-release={release.number}>
+                            <span class="mono soft">#{release.number}</span>
+                            <span>{release.name}</span>
+                          </li>
+                        ))}
+                      </ol>
+                      <span class="live" data-live><span class="badge good">Live</span></span>
+                    </div>
+                    <p class="visitors" data-pop><span class="pulse" aria-hidden="true"></span> Visitors now read release #3</p>
+                  </div>
+                </>
+              )}
+
+              {chapter.id === 'share' && (
+                <>
+                  <div class="ov l t card dark" data-card>
+                    <p class="ov-head"><strong>Widget</strong><span class="soft">One script tag</span></p>
+                    <pre class="snippet"><span class="ln" data-line><i class="k">&lt;script</i></span><span class="ln" data-line>  <i class="t">src</i>=<i class="s">"…/askbase-widget.js"</i></span><span class="ln" data-line>  <i class="t">data-assistant</i>=<i class="s">"YOUR_ORG_ID"</i></span><span class="ln" data-line>  <i class="t">defer</i><i class="k">&gt;&lt;/script&gt;</i></span></pre>
+                  </div>
+                  <div class="ov l b card" data-card>
+                    <p class="ov-head"><strong>Hosted page</strong><span class="badge good">On</span></p>
+                    <p class="mono link">askbase.example.com/a/YOUR_ORG_ID</p>
+                    <p class="soft small">Share the link. Visitors need no account.</p>
+                  </div>
+                  <div class="ov r t card dark wide" data-card>
+                    <p class="ov-head"><strong>API</strong><span class="soft mono">POST /api/v1/responses</span></p>
+                    <pre class="snippet">{json.map((line) => <span class="ln" data-line set:html={highlightJson(line)} />)}</pre>
+                  </div>
+                </>
+              )}
+
+              {chapter.id === 'visitors' && (
+                <>
+                  <div class="ov l t card" data-card>
+                    <p class="ov-head"><strong>Last 5 conversations</strong></p>
+                    <dl class="stats">
+                      <div data-row><dt>Rated helpful</dt><dd data-count="3">3</dd></div>
+                      <div data-row><dt>Rated unhelpful</dt><dd data-count="0">0</dd></div>
+                      <div data-row><dt>No answer found</dt><dd class="warn" data-count="1">1</dd></div>
+                    </dl>
+                  </div>
+                  <div class="ov r b card transcript" data-card>
+                    <p class="ov-head"><strong>Conversation</strong><span class="soft">Release #2</span></p>
+                    <p class="bubble visitor" data-bubble>Do you offer a mobile app?</p>
+                    <p class="bubble bot" data-bubble>I could not find that in the documents. <span class="badge warn" data-pop>no_answer</span></p>
+                    <div class="promote" data-promote>
+                      <p class="label">Reference answer</p>
+                      <p class="field"><span data-type="There is no mobile app yet. Larkwell runs in any modern browser.">There is no mobile app yet. Larkwell runs in any modern browser.</span></p>
+                      <span class="key" data-key>Promote to question</span>
+                    </div>
+                    <p class="toast" data-toast><span class="badge plain">To review</span> Added to evaluation questions</p>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import {countUp, gsap, MOTION, ScrollTrigger, typeInto} from '../../scripts/motion';
+
+  const PINNED = `(min-width: 72rem) and (min-height: 40rem) and ${MOTION}`;
+  const root = document.querySelector<HTMLElement>('[data-showcase]');
+
+  // Each scene's own motion, written once and used both scrubbed (pinned) and played once (stacked).
+  const build = (scene: HTMLElement) => {
+    const $ = (selector: string, within: ParentNode = scene) => [...within.querySelectorAll<HTMLElement>(selector)];
+    const one = (selector: string) => scene.querySelector<HTMLElement>(selector)!;
+    const tl = gsap.timeline({defaults: {ease: 'power3.out', duration: 0.5}});
+    const cards = $('[data-card]');
+    const spots = $('[data-spot]');
+    const counts = (within: ParentNode) => $('[data-count]', within).forEach((element) => tl.add(countUp(element, 0.8), '<'));
+    const click = () => {
+      tl.from(one('[data-cursor]'), {x: -180, y: 120, autoAlpha: 0, duration: 0.8, ease: 'power2.inOut'})
+        .to(one('[data-cursor]'), {scale: 0.82, duration: 0.12, yoyo: true, repeat: 1})
+        .from(one('[data-ripple]'), {scale: 0, autoAlpha: 1, duration: 0.5}, '<');
+    };
+
+    switch (scene.dataset.scene) {
+      case 'knowledge':
+        tl.from($('[data-file]'), {x: -50, autoAlpha: 0, stagger: 0.12})
+          .to($('[data-file]'), {x: 220, y: 40, scale: 0.6, autoAlpha: 0, stagger: 0.1, ease: 'power2.in'}, '+=0.3')
+          .from(spots, {autoAlpha: 0, scale: 1.04}, '-=0.2')
+          .from(cards, {y: 40, autoAlpha: 0})
+          .from($('[data-block]'), {scaleY: 0, stagger: 0.06, duration: 0.35, ease: 'back.out(2)'});
+        counts(scene);
+        tl.from($('[data-pop]'), {scale: 0.5, autoAlpha: 0, ease: 'back.out(3)'});
+        break;
+      case 'answers':
+        tl.from(cards[0], {x: -30, autoAlpha: 0})
+          .from($('[data-row]', cards[0]), {x: -10, autoAlpha: 0, stagger: 0.15}, '-=0.2')
+          .from(spots[0], {autoAlpha: 0, scale: 1.2})
+          .from(spots[1], {autoAlpha: 0, scale: 1.06}, '+=0.1')
+          .from(cards[1], {y: 40, autoAlpha: 0})
+          .from($('[data-row]', cards[1]), {x: -16, autoAlpha: 0, stagger: 0.1}, '-=0.2')
+          .from($('[data-meter]', cards[1]), {scaleX: 0, stagger: 0.1, duration: 0.7}, '<');
+        break;
+      case 'tools':
+        tl.from(one('[data-code]'), {x: -30, autoAlpha: 0})
+          .from($('.ln'), {autoAlpha: 0, x: -8, stagger: 0.05, duration: 0.3})
+          .from($('[data-step]'), {y: 20, autoAlpha: 0, stagger: 0.35}, '-=0.2')
+          .from($('[data-check]'), {x: -10, autoAlpha: 0, stagger: 0.12, duration: 0.3}, '-=0.9')
+          .from(one('[data-web]'), {y: 20, autoAlpha: 0})
+          .from($('[data-chip]'), {scale: 0.6, autoAlpha: 0, stagger: 0.05, ease: 'back.out(2.5)', duration: 0.3}, '-=0.2');
+        break;
+      case 'evaluations':
+        click();
+        tl.from(spots, {autoAlpha: 0, scale: 1.2}, '<')
+          .from(cards[0], {y: 40, autoAlpha: 0})
+          .from(one('[data-progress]'), {scaleX: 0, duration: 0.9, ease: 'power1.inOut'})
+          .from($('[data-row]', cards[0]), {y: 10, autoAlpha: 0, stagger: 0.07}, '-=0.5')
+          .from($('[data-meter]', cards[0]), {scaleX: 0, stagger: 0.08, duration: 0.8}, '<');
+        counts(cards[0]);
+        tl.from(cards[1], {y: 40, autoAlpha: 0})
+          .from($('[data-row]', cards[1]), {x: 12, autoAlpha: 0, stagger: 0.1}, '-=0.2')
+          .from($('[data-pop]', cards[1]), {scale: 0.6, autoAlpha: 0, ease: 'back.out(3)'});
+        break;
+      case 'releases': {
+        const rows = $('[data-release]');
+        tl.from(cards[0], {x: -30, autoAlpha: 0})
+          .from($('[data-row]', cards[0]), {x: -10, autoAlpha: 0, stagger: 0.12}, '-=0.2')
+          .from(cards[1], {y: 40, autoAlpha: 0});
+        click();
+        // The new release slides into the list, then the live pointer moves up onto it.
+        tl.from(spots, {autoAlpha: 0, scale: 1.2}, '<')
+          .from(rows[0], {height: 0, autoAlpha: 0, x: 20, duration: 0.6}, '+=0.1')
+          .from(one('[data-live]'), {y: () => rows[1].offsetHeight + 1, duration: 0.8, ease: 'power2.inOut'}, '+=0.2')
+          .from($('[data-pop]'), {y: 8, autoAlpha: 0});
+        break;
+      }
+      case 'share':
+        tl.from(cards[0], {x: -30, autoAlpha: 0})
+          .from($('[data-line]', cards[0]), {autoAlpha: 0, x: -8, stagger: 0.15}, '-=0.2')
+          .from(one('[data-launcher]'), {scale: 0, ease: 'back.out(2.5)'});
+        click();
+        tl.from(one('[data-widget]'), {scale: 0.6, autoAlpha: 0, transformOrigin: '100% 100%', ease: 'back.out(1.4)'})
+          .from(one('[data-w-ask]'), {y: 10, autoAlpha: 0})
+          .to(one('[data-w-dots]'), {height: 'auto', duration: 0.2})
+          .from($('[data-w-dots] i'), {y: -3, repeat: 3, yoyo: true, stagger: 0.1, duration: 0.15})
+          .to(one('[data-w-dots]'), {height: 0, duration: 0.2})
+          .from($('[data-w-answer] .word'), {autoAlpha: 0, stagger: 0.05, duration: 0.2})
+          .from(one('[data-w-cite]'), {scale: 0, autoAlpha: 0, ease: 'back.out(3)'})
+          .from(one('[data-w-source]'), {y: 6, autoAlpha: 0})
+          .from(cards[1], {y: 30, autoAlpha: 0})
+          .from(cards[2], {x: 30, autoAlpha: 0})
+          .from($('[data-line]', cards[2]), {autoAlpha: 0, stagger: 0.06, duration: 0.25}, '-=0.2');
+        break;
+      case 'visitors': {
+        const typed = one('[data-type]');
+        tl.from(spots, {autoAlpha: 0, scale: 1.04})
+          .from(cards[0], {x: -30, autoAlpha: 0})
+          .from($('[data-row]', cards[0]), {x: -10, autoAlpha: 0, stagger: 0.1}, '-=0.2');
+        counts(cards[0]);
+        tl.from(cards[1], {y: 40, autoAlpha: 0})
+          .from($('[data-bubble]'), {y: 12, autoAlpha: 0, scale: 0.96, stagger: 0.3})
+          .from($('[data-pop]', cards[1]), {scale: 0.5, autoAlpha: 0, ease: 'back.out(3)'})
+          .from(one('[data-promote]'), {height: 0, autoAlpha: 0})
+          .add(typeInto(typed, typed.dataset.type ?? '', 1.2))
+          .to(one('[data-key]'), {scale: 0.94, duration: 0.1, yoyo: true, repeat: 1})
+          .from(one('[data-toast]'), {y: 14, autoAlpha: 0, ease: 'back.out(2)'});
+        break;
+      }
+    }
+    return tl;
+  };
+
+  if (root) {
+    const chapters = [...root.querySelectorAll<HTMLElement>('[data-chapter]')];
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+
+    gsap.matchMedia().add({pinned: PINNED, motion: MOTION}, (context) => {
+      if (!context.conditions?.pinned) {
+        if (!context.conditions?.motion) return;
+        chapters.forEach((chapter) => {
+          const scene = chapter.querySelector<HTMLElement>('[data-scene]')!;
+          const timeline = build(scene).pause();
+          ScrollTrigger.create({trigger: scene, start: 'top 75%', once: true, onEnter: () => timeline.play()});
+        });
+        return;
+      }
+
+      root.classList.add('is-pinned');
+      const copies = chapters.map((chapter) => chapter.querySelector<HTMLElement>('[data-copy]')!);
+      const scenes = chapters.map((chapter) => chapter.querySelector<HTMLElement>('[data-scene]')!);
+      const header = document.querySelector<HTMLElement>('.site-header');
+
+      const master = gsap.timeline({
+        defaults: {ease: 'power2.inOut'},
+        scrollTrigger: {
+          trigger: root.querySelector('[data-pin]'),
+          start: () => `top ${header?.offsetHeight ?? 0}px`,
+          end: () => `+=${chapters.length * window.innerHeight * 1.1}`,
+          pin: true,
+          scrub: 0.7,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          snap: {snapTo: 'labels', inertia: false, duration: {min: 0.25, max: 0.7}, delay: 0.15, ease: 'power1.inOut'},
+        },
+      });
+
+      gsap.set([...copies.slice(1), ...scenes.slice(1)], {autoAlpha: 0});
+      const starts: number[] = [];
+      chapters.forEach((chapter, index) => {
+        if (index > 0) {
+          master
+            .to(copies[index - 1], {autoAlpha: 0, y: -16, duration: 0.4})
+            .to(scenes[index - 1], {autoAlpha: 0, y: -40, scale: 0.97, duration: 0.5}, '<')
+            .fromTo(copies[index], {autoAlpha: 0, y: 16}, {autoAlpha: 1, y: 0, duration: 0.4}, '-=0.15')
+            .fromTo(scenes[index], {autoAlpha: 0, y: 50, scale: 0.97}, {autoAlpha: 1, y: 0, scale: 1, duration: 0.6}, '<');
+        }
+        starts.push(index === 0 ? 0 : master.duration() - 0.6);
+        master.add(build(scenes[index])).addLabel(chapter.dataset.chapter!).to({}, {duration: 0.8});
+      });
+
+      // Mark the chapter being shown and the ones already seen, and fill the current tab as it plays.
+      const fills = tabs.map((tab) => tab.querySelector<HTMLElement>('[data-fill]')!);
+      master.eventCallback('onUpdate', () => {
+        const time = master.time();
+        let current = 0;
+        starts.forEach((start, index) => {
+          if (time >= start) current = index;
+        });
+        tabs.forEach((tab, index) => {
+          tab.dataset.state = index < current ? 'done' : index === current ? 'current' : 'next';
+          if (index === current) tab.setAttribute('aria-current', 'step');
+          else tab.removeAttribute('aria-current');
+          const end = starts[index + 1] ?? master.duration();
+          const local = gsap.utils.clamp(0, 1, (time - starts[index]) / (end - starts[index]));
+          fills[index].style.transform = `scaleX(${index < current ? 1 : local})`;
+        });
+      });
+
+      // Links to a chapter, in the tabs or the site header, jump to the point where it has finished playing.
+      // Jump rather than glide: snapping would read a smooth scroll's speed and carry it past the chapter.
+      const controller = new AbortController();
+      const go = (id: string) => window.scrollTo({top: master.scrollTrigger!.labelToScroll(id), behavior: 'instant'});
+      chapters.forEach(({id}) => {
+        document.querySelectorAll<HTMLAnchorElement>(`a[href="#${id}"], a[href="/#${id}"]`).forEach((link) => {
+          link.addEventListener(
+            'click',
+            (event) => {
+              event.preventDefault();
+              history.replaceState(null, '', `#${id}`);
+              go(id);
+            },
+            {signal: controller.signal},
+          );
+        });
+      });
+      const hash = location.hash.slice(1);
+      if (chapters.some((chapter) => chapter.id === hash)) {
+        ScrollTrigger.addEventListener('refresh', function once() {
+          ScrollTrigger.removeEventListener('refresh', once);
+          go(hash);
+        });
+      }
+
+      return () => {
+        controller.abort();
+        root.classList.remove('is-pinned');
+      };
+    });
+  }
+</script>
+
+<style>
+  .tour {
+    max-width: 92rem;
+  }
+  .eyebrow {
+    color: var(--blue);
+    font: 500 0.8125rem var(--mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Stacked (default): each chapter is a short caption, then its scene. ---------- */
+  .tabs {
+    display: none;
+  }
+  .chapter {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: 4rem;
+  }
+  .chapter:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .copy {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 40rem;
+  }
+  .copy h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  .num {
+    color: var(--blue);
+    font: 500 0.875rem var(--mono);
+    letter-spacing: 0;
+  }
+  .copy p {
+    color: var(--ink-soft);
+  }
+  .copy a {
+    color: var(--ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .rig {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 40rem) {
+    .rig {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+    .frame {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- Pinned: stepper on top, one caption line, then a large stage. ---------- */
+  .is-pinned .pinbox {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: calc(100svh - 3.75rem);
+    padding-block: 1.5rem 1.25rem;
+  }
+  .is-pinned .chapter {
+    display: contents;
+  }
+  .is-pinned .tabs {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    list-style: none;
+  }
+  .is-pinned .copy {
+    grid-row: 2;
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 2rem;
+    max-width: none;
+    margin-bottom: 0.75rem;
+  }
+  .is-pinned .copy p {
+    max-width: 36rem;
+    justify-self: end;
+  }
+  .is-pinned .scene {
+    grid-row: 3;
+    grid-column: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    container-type: size;
+  }
+  .is-pinned .rig {
+    display: block;
+    width: min(calc(100cqw - 25rem), calc((100cqh - 5.5rem) * 1.6));
+  }
+  .is-pinned .ov {
+    position: absolute;
+    z-index: 2;
+    width: 17rem;
+  }
+  .is-pinned .ov.wide {
+    width: 19rem;
+  }
+  .is-pinned .ov.l {
+    right: calc(100% - 5.5rem);
+  }
+  .is-pinned .ov.r {
+    left: calc(100% - 5.5rem);
+  }
+  .is-pinned .ov.t {
+    top: 10%;
+  }
+  .is-pinned .ov.b {
+    bottom: -1rem;
+  }
+  /* The widget sits a little in from the corner so the API card beside it never covers the chat. */
+  .is-pinned [data-scene='share'] .ov.r {
+    left: calc(100% - 6.5rem);
+  }
+  .is-pinned .widget {
+    right: 14%;
+  }
+
+  .tabs a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 200ms;
+  }
+  .tabs a:hover,
+  .tabs a[data-state='current'] {
+    color: var(--ink);
+  }
+  .track {
+    grid-column: 1 / -1;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--rule);
+    overflow: hidden;
+  }
+  .track span {
+    display: block;
+    height: 100%;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .tabs a[data-state='done'] .track span {
+    background: rgb(43 95 227 / 0.35);
+  }
+  .tabs .n {
+    font: 0.75rem/1.25rem var(--mono);
+  }
+  .tabs a[data-state='current'] .n {
+    color: var(--blue);
+  }
+  .tabs .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.25rem;
+  }
+
+  /* ---------- Frame and screen ---------- */
+  .frame {
+    position: relative;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--paper);
+    box-shadow:
+      0 1px 2px rgb(20 20 22 / 0.05),
+      0 40px 80px -44px rgb(16 18 32 / 0.45);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--canvas);
+  }
+  .bar i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--rule);
+  }
+  .bar span {
+    margin-left: 0.75rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--muted);
+    font: 0.6875rem/1.375rem var(--mono);
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 10;
+  }
+  .screen > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+  .spot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    border: 2px solid var(--blue);
+    border-radius: 5px;
+    background: rgb(43 95 227 / 0.06);
+    box-shadow: 0 0 0 4px rgb(43 95 227 / 0.14);
+    pointer-events: none;
+  }
+  .cursor {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    z-index: 4;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25));
+  }
+  .ripple {
+    position: absolute;
+    left: -14px;
+    top: -14px;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  /* ---------- Overlay cards ---------- */
+  .card {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    background: var(--paper);
+    box-shadow: 0 24px 48px -24px rgb(16 18 32 / 0.4);
+    font-size: 0.8125rem;
+  }
+  .card.dark {
+    border-color: #2c2c33;
+    background: #17171b;
+    color: #e8e8ee;
+  }
+  .ov-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .mono {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+  .soft {
+    color: var(--muted);
+  }
+  .dark .soft {
+    color: #8b8b98;
+  }
+  .small {
+    font-size: 0.75rem;
+  }
+  .tag {
+    padding: 0 0.375rem;
+    border-radius: 3px;
+    background: var(--canvas);
+    color: var(--muted);
+    font: 500 0.6875rem/1.4rem var(--sans);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: none;
+    padding: 0 0.375rem;
+    border: 1px solid;
+    border-radius: 3px;
+    font: 500 0.6875rem/1.25rem var(--sans);
+    white-space: nowrap;
+  }
+  .badge::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .badge.good {
+    border-color: rgb(21 128 61 / 0.25);
+    background: #ecfdf3;
+    color: var(--good);
+  }
+  .badge.warn {
+    border-color: rgb(138 90 4 / 0.25);
+    background: #fdf6e7;
+    color: var(--warn);
+    font-family: var(--mono);
+  }
+  .badge.plain {
+    border-color: var(--edge);
+    background: var(--canvas);
+    color: var(--ink-soft);
+  }
+  .cite {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid var(--edge);
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--ink-soft);
+    font: 500 0.6875rem var(--mono);
+    vertical-align: 0.1em;
+  }
+  .meter {
+    flex: 1;
+    min-width: 3rem;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--canvas);
+    overflow: hidden;
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--blue);
+    transform: scaleX(var(--v));
+    transform-origin: left;
+  }
+  .pulse {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--good);
+    animation: pulse 1.6s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(21 128 61 / 0.45);
+    }
+    100% {
+      box-shadow: 0 0 0 8px rgb(21 128 61 / 0);
+    }
+  }
+
+  /* Knowledge */
+  .files {
+    display: none;
+  }
+  .is-pinned .files {
+    display: grid;
+    justify-items: end;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .files li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.375rem;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    background: var(--paper);
+    box-shadow: 0 10px 24px -14px rgb(16 18 32 / 0.4);
+    font: 0.75rem var(--mono);
+    white-space: nowrap;
+  }
+  .ext {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 1.375rem;
+    border-radius: 3px;
+    color: #fff;
+    font: 600 0.625rem var(--sans);
+  }
+  .ext.pdf {
+    background: #c2410c;
+  }
+  .ext.md {
+    background: var(--ink);
+  }
+  .ext.web {
+    background: var(--blue);
+  }
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    align-items: end;
+    gap: 0.3rem;
+    height: 3.25rem;
+    margin-bottom: 0.625rem;
+  }
+  .blocks span {
+    height: var(--h);
+    border: 1px solid rgb(43 95 227 / 0.35);
+    border-radius: 3px;
+    background: var(--mark);
+    transform-origin: bottom;
+  }
+  .big {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .ov-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* Cited answers */
+  .steps,
+  .ranks,
+  .changes,
+  .rail ol {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .steps .soft {
+    margin-left: auto;
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 0 3px rgb(21 128 61 / 0.15);
+  }
+  .ranks li {
+    display: grid;
+    grid-template-columns: 1.5rem 3.75rem 1fr auto 3.5rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ranks .badge {
+    justify-self: end;
+  }
+
+  /* Custom tools: a drawn board instead of a screenshot. */
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1rem;
+    padding: 1.25rem;
+    background-color: var(--canvas);
+    background-image: radial-gradient(rgb(20 20 22 / 0.1) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+  }
+  .code {
+    grid-row: 1 / span 2;
+    min-width: 0;
+    border: 1px solid #2c2c33;
+    border-radius: 8px;
+    background: #17171b;
+    color: #e8e8ee;
+    overflow: hidden;
+  }
+  .code pre,
+  .snippet {
+    margin: 0;
+    padding: 1.125rem;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    line-height: 1.75;
+  }
+  .snippet {
+    padding: 0;
+    font-size: 0.71875rem;
+    line-height: 1.7;
+  }
+  .ln {
+    display: block;
+    white-space: pre;
+  }
+  .frame :global(i.k),
+  .card :global(i.k) {
+    color: #c792ea;
+    font-style: normal;
+  }
+  .frame :global(i.s),
+  .card :global(i.s) {
+    color: #a5d6a7;
+    font-style: normal;
+  }
+  .frame :global(i.c) {
+    color: #7d7d8a;
+  }
+  .frame :global(i.t),
+  .card :global(i.t) {
+    color: #8fb0ff;
+    font-style: normal;
+  }
+  .trace {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 0 0 0 1rem;
+    list-style: none;
+    font-size: 0.875rem;
+  }
+  .trace::before {
+    content: '';
+    position: absolute;
+    left: 0.25rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 1px;
+    background: var(--edge);
+  }
+  .trace > li {
+    position: relative;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    background: var(--paper);
+    box-shadow: 0 6px 16px -12px rgb(16 18 32 / 0.35);
+  }
+  .trace > li::before {
+    content: '';
+    position: absolute;
+    left: -1.0625rem;
+    top: 0.85rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1.5px solid var(--blue);
+  }
+  .who {
+    display: block;
+    margin-bottom: 0.125rem;
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+  .trace code {
+    font-size: 0.75rem;
+  }
+  .trace b {
+    color: var(--blue-deep);
+    font-weight: 500;
+  }
+  .trace em {
+    color: #b45309;
+    font-style: normal;
+  }
+  .trace ul {
+    display: grid;
+    gap: 0.125rem;
+    margin-top: 0.375rem;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+  }
+  .trace ul li::before {
+    content: '✓';
+    margin-right: 0.375rem;
+    color: var(--good);
+    font-weight: 600;
+  }
+  .web {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    background: var(--paper);
+    font-size: 0.75rem;
+  }
+  .web p {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .web ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  .web li {
+    padding: 0 0.4rem;
+    border: 1px solid rgb(43 95 227 / 0.3);
+    border-radius: 3px;
+    background: #eef3ff;
+    color: var(--blue-deep);
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+  }
+
+  /* Evaluations */
+  .progress {
+    height: 4px;
+    margin-bottom: 0.375rem;
+    border-radius: 2px;
+    background: var(--canvas);
+    overflow: hidden;
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--good);
+    transform-origin: left;
+  }
+  .ragas {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0.75rem 0;
+  }
+  .ragas div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ragas dt {
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+  }
+  .ragas dd {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .retrieval {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule);
+  }
+  .retrieval dt {
+    color: var(--muted);
+    font: 0.6875rem var(--mono);
+  }
+  .retrieval dd {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .compare th,
+  .compare td {
+    padding: 0.3rem 0;
+    text-align: right;
+    font-weight: 400;
+  }
+  .compare th:first-child {
+    text-align: left;
+    color: var(--ink-soft);
+  }
+  .compare thead th {
+    color: var(--muted);
+    font: 0.6875rem var(--mono);
+  }
+  .compare tbody tr + tr {
+    border-top: 1px solid var(--rule);
+  }
+  .compare td:nth-child(2) {
+    font-weight: 600;
+  }
+  .up {
+    margin-top: 0.5rem;
+    color: var(--good);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* Releases */
+  .changes li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: 0.75rem var(--mono);
+  }
+  .changes b {
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .add {
+    background: #ecfdf3;
+    color: var(--good);
+  }
+  .mod {
+    background: #fdf6e7;
+    color: var(--warn);
+  }
+  .changes + .small {
+    margin-top: 0.625rem;
+  }
+  .rail {
+    position: relative;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .rail ol {
+    gap: 0;
+  }
+  .rail li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 2.5rem;
+    padding: 0 4.5rem 0 0.75rem;
+    overflow: hidden;
+  }
+  .rail li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .rail li.fresh {
+    background: #eef3ff;
+    font-weight: 500;
+  }
+  .live {
+    position: absolute;
+    top: 0;
+    right: 0.625rem;
+    display: grid;
+    align-items: center;
+    height: 2.5rem;
+  }
+  .visitors {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    color: var(--good);
+    font-weight: 500;
+  }
+
+  /* Share: a help center page with the chat widget open over it. */
+  .site {
+    background: #fbfbfd;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .page {
+    position: absolute;
+    inset: 0;
+    padding: 0 6%;
+  }
+  .page-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 12%;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.875rem;
+  }
+  .page-nav span {
+    width: 3.5rem;
+    height: 0.4rem;
+    border-radius: 2px;
+    background: var(--rule);
+  }
+  .page-nav strong {
+    margin-right: auto;
+    letter-spacing: -0.02em;
+  }
+  .page-nav em {
+    padding: 0.2rem 0.625rem;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-style: normal;
+  }
+  .page-hero {
+    display: grid;
+    gap: 0.75rem;
+    padding: 6% 0 5%;
+  }
+  .page-title {
+    font-size: clamp(1.25rem, 3.2cqw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .page-search {
+    width: 48%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  .page-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 58%;
+  }
+  .page-cards span {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.875rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  .page-cards i {
+    height: 0.4rem;
+    border-radius: 2px;
+    background: var(--rule);
+  }
+  .page-cards i:first-child {
+    width: 60%;
+    height: 0.55rem;
+    background: #d4d4da;
+  }
+  .page-cards i:last-child {
+    width: 80%;
+  }
+  .widget {
+    position: absolute;
+    right: 4%;
+    bottom: calc(4% + 3.75rem);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: 34%;
+    height: 72%;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    background: var(--paper);
+    box-shadow: 0 24px 50px -20px rgb(16 18 32 / 0.4);
+    overflow: hidden;
+    font-size: 0.8125rem;
+  }
+  .w-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 600;
+  }
+  .w-head img {
+    border-radius: 3px;
+  }
+  .w-head .soft {
+    margin-left: auto;
+    font-size: 0.6875rem;
+    font-weight: 400;
+  }
+  .w-body {
+    display: grid;
+    gap: 0.625rem;
+    align-content: start;
+    padding: 0.75rem;
+    overflow: hidden;
+  }
+  .w-ask {
+    justify-self: end;
+    padding: 0.375rem 0.625rem;
+    border-radius: 6px;
+    background: var(--blue);
+    color: #fff;
+  }
+  .w-dots {
+    display: flex;
+    gap: 0.25rem;
+    height: 0;
+    overflow: hidden;
+  }
+  .w-dots i {
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-top: 0.25rem;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .w-answer {
+    line-height: 1.55;
+  }
+  .w-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    justify-self: start;
+    padding: 0.2rem 0.5rem 0.2rem 0.25rem;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .w-input {
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.4rem 0.625rem;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .launcher {
+    position: absolute;
+    right: 4%;
+    bottom: 4%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 10px 24px -8px rgb(43 95 227 / 0.6);
+  }
+  .link {
+    margin-bottom: 0.375rem;
+    color: var(--blue-deep);
+  }
+
+  /* Visitors */
+  .stats {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .stats div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .stats dt {
+    color: var(--ink-soft);
+  }
+  .stats dd {
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats .warn {
+    color: var(--warn);
+  }
+  .transcript {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .transcript .ov-head {
+    margin-bottom: 0.25rem;
+  }
+  .bubble {
+    max-width: 88%;
+    padding: 0.4rem 0.625rem;
+    border-radius: 6px;
+    line-height: 1.45;
+  }
+  .bubble.visitor {
+    justify-self: end;
+    border: 1px solid var(--rule);
+    background: var(--canvas);
+  }
+  .bubble.bot {
+    justify-self: start;
+  }
+  .bubble .badge {
+    margin-top: 0.25rem;
+  }
+  .promote {
+    display: grid;
+    gap: 0.375rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .label {
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+  .field {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--blue);
+    border-radius: 4px;
+    font-size: 0.75rem;
+  }
+  .key {
+    justify-self: end;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid rgb(0 0 0 / 0.14);
+    border-radius: 4px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 4px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.75rem;
+  }
+
+  /* Small screens: drawn scenes grow taller so their contents stay readable. */
+  @media (max-width: 40rem) {
+    .board {
+      grid-template-columns: 1fr;
+      aspect-ratio: auto;
+    }
+    .code {
+      grid-row: auto;
+    }
+    .site {
+      aspect-ratio: auto;
+      height: 26rem;
+    }
+    .page-cards,
+    .page-search {
+      display: none;
+    }
+    .widget {
+      top: 30%;
+      left: 4%;
+      width: auto;
+      height: auto;
+    }
+  }
+</style>

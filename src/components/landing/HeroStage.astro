@@ -1,0 +1,850 @@
+---
+import mark from '../../assets/mark.svg?url';
+
+// The hero's demonstration: the chat screen answering on a loop, beside the document it reads from. The text is
+// fictional sample data, the same Larkwell handbook that appears in the screenshots.
+const passages = [
+  {
+    chunk: 1,
+    heading: 'Trials and billing',
+    text: 'New workspaces get a 21-day trial of the Team plan, starting when the owner creates the workspace. A credit card is optional during the trial.',
+  },
+  {
+    chunk: 3,
+    heading: 'Connecting a shared inbox',
+    text: 'To add an inbox, an admin opens Settings, then Inboxes, and chooses Add inbox.',
+  },
+  {
+    chunk: 5,
+    heading: 'Cancellation and refunds',
+    text: 'A first subscription payment can be refunded within 14 calendar days of the charge. Renewal payments are reviewed only when the same invoice was charged twice.',
+  },
+];
+
+const turns = [
+  {
+    question: 'How long is the Larkwell trial?',
+    answer: 'New workspaces get a 21-day trial of the Team plan. A credit card is optional while it runs.',
+    chunk: 1,
+    ms: 21,
+  },
+  {
+    question: 'What is the refund window?',
+    answer: 'A first subscription payment can be refunded if you ask within 14 calendar days of the charge.',
+    chunk: 5,
+    ms: 22,
+  },
+  {
+    question: 'Do you have an iOS app?',
+    answer: 'I could not find that in your documents, so I will not guess.',
+    chunk: null,
+    ms: 19,
+  },
+];
+
+const nav = [
+  ['Ingestion', 'M3 4.5C3 3.7 5.2 3 8 3s5 .7 5 1.5S10.8 6 8 6 3 5.3 3 4.5Zm0 0v7C3 12.3 5.2 13 8 13s5-.7 5-1.5v-7M3 8c0 .8 2.2 1.5 5 1.5S13 8.8 13 8'],
+  ['Chat', 'M3 4h10v6.5H7L4 13v-2.5H3z'],
+  ['Releases', 'M8 13V3m0 0L4.5 6.5M8 3l3.5 3.5'],
+  ['Tools', 'M10.5 3.2a3 3 0 0 0-3.6 3.9L3 11l2 2 3.9-3.9a3 3 0 0 0 3.9-3.6L11 7.3 8.7 5z'],
+  ['Visitors', 'M6 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-3.5 5c0-1.9 1.6-3.2 3.5-3.2s3.5 1.3 3.5 3.2M11 7.5a1.7 1.7 0 1 0 0-3.4m1 8.4c0-1.5-.6-2.6-1.8-3.1'],
+  ['Questions', 'M3 4.5 4 5.5 6 3.5M3 10.5l1 1 2-2M8 4.5h5M8 10.5h5'],
+  ['Reports', 'M3.5 13V8m4.5 5V3m4.5 10V6'],
+];
+---
+<div class="stage" data-stage>
+  <div class="float left top" data-float="-18">
+    <div class="card sources">
+      <p class="card-title">Sources <span class="count">3</span></p>
+      <ul>
+        <li><span class="file">support-handbook.md</span><span class="badge good">Ready</span></li>
+        <li><span class="file">larkwell.com/pricing</span><span class="badge good">Ready</span></li>
+        <li data-indexing>
+          <span class="file">security-overview.md</span>
+          <span class="state">
+            <span class="badge busy" data-busy>Indexing</span>
+            <span class="badge good" data-ready>Ready</span>
+          </span>
+          <span class="bar" aria-hidden="true"><span data-bar></span></span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="float left bottom" data-float="-34">
+    <div class="card tool">
+      <p class="tool-head"><span class="pulse" aria-hidden="true"></span> Tool call</p>
+      <code class="call"><span class="fn">look_up_order</span>(<span class="arg">number</span>=<span class="num">4821</span>)</code>
+      <ul class="checks">
+        <li>Input matches schema</li>
+        <li>Access checked again</li>
+        <li>Within the reply budget</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="float right top" data-float="-28">
+    <div class="card report">
+      <p class="card-title">Evaluation report <span class="tag">Sample</span></p>
+      <dl>
+        {[
+          ['Faithfulness', 0.94],
+          ['Factual correctness', 0.88],
+          ['Context recall', 0.91],
+          ['Recall@5', 0.86],
+        ].map(([label, value]) => (
+          <div>
+            <dt>{label}</dt>
+            <dd><span class="meter"><span style={`--v:${value}`} data-meter></span></span><span class="num">{Number(value).toFixed(2)}</span></dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+
+  <div class="float right bottom" data-float="-12">
+    <div class="card release">
+      <p><strong>Support policies</strong> <span class="soft">#2</span> <span class="badge good">Live</span></p>
+      <p class="soft small">Visitors read this release. Your draft stays private.</p>
+    </div>
+  </div>
+
+  <div class="tilt" data-tilt>
+    <div class="window">
+      <div class="chrome">
+        <span class="crumbs">Workspace <span aria-hidden="true">/</span> <strong>Chat</strong></span>
+        <span class="select">Draft <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 6.5 8 3.5l3 3M5 9.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+      </div>
+      <div class="body">
+        <aside class="nav" aria-hidden="true">
+          <p class="brand"><img src={mark} alt="" width="18" height="18" /> AskBase</p>
+          <p class="org"><span>L</span> Larkwell</p>
+          <ul>
+            {nav.map(([label, path]) => (
+              <li class:list={{on: label === 'Chat'}}>
+                <svg viewBox="0 0 16 16" width="14" height="14"><path d={path} fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                {label}
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        <div class="chat">
+          <div class="thread" aria-live="off">
+            {turns.map((turn, index) => (
+              <div class:list={['turn', {later: index > 0}]} data-turn data-chunk={turn.chunk ?? ''}>
+                <p class="asked" data-asked>{turn.question}</p>
+                <div class="reply">
+                  <p class="who" data-who><img src={mark} alt="" width="18" height="18" /> AskBase</p>
+                  <p class="step">
+                    <span class="searching" data-searching><span class="spin" aria-hidden="true"></span> Searching knowledge…</span>
+                    <span class="done" data-done>
+                      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      Search knowledge · complete · 5 results · {turn.ms} ms
+                    </span>
+                  </p>
+                  <p class="answer">
+                    {turn.answer.split(' ').map((word) => <span class="word">{word} </span>)}
+                    {turn.chunk && <span class="cite" data-cite>1</span>}
+                  </p>
+                  {turn.chunk ? (
+                    <p class="source" data-source><span class="cite">1</span> support-handbook.md <span class="soft">Chunk {turn.chunk}</span></p>
+                  ) : (
+                    <p class="source warn" data-source><span class="badge warn">no_answer</span> Flagged in visitor history</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="composer">
+            <span class="typed" data-typed>Ask a question…</span><span class="caret" aria-hidden="true"></span>
+            <span class="send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+          </div>
+        </div>
+
+        <div class="doc">
+          <p class="filename">support-handbook.md</p>
+          {passages.map((passage) => (
+            <div class:list={['passage', {on: passage.chunk === 1}]} data-passage={passage.chunk}>
+              <p class="chunk">Chunk {passage.chunk}</p>
+              <h3>{passage.heading}</h3>
+              <p><mark>{passage.text}</mark></p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import {gsap, MOTION, ScrollTrigger, typeInto} from '../../scripts/motion';
+
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  if (stage) {
+    gsap.matchMedia().add(MOTION, () => {
+      const turns = [...stage.querySelectorAll<HTMLElement>('[data-turn]')];
+      const passages = [...stage.querySelectorAll<HTMLElement>('[data-passage]')];
+      const typed = stage.querySelector<HTMLElement>('[data-typed]')!;
+      const placeholder = typed.textContent ?? '';
+
+      const highlight = (chunk: string) => {
+        const timeline = gsap.timeline();
+        passages.forEach((passage) => {
+          const on = passage.dataset.passage === chunk;
+          timeline.add(() => passage.classList.toggle('on', on), 0);
+          timeline.fromTo(
+            passage.querySelector('mark'),
+            {backgroundSize: '0% 100%'},
+            {backgroundSize: on ? '100% 100%' : '0% 100%', duration: on ? 0.8 : 0.01, ease: 'power2.inOut'},
+            0,
+          );
+        });
+        return timeline;
+      };
+
+      // One answer: type the question, send it, search, stream the reply word by word, then mark the passage.
+      const answer = (turn: HTMLElement) => {
+        const question = turn.querySelector<HTMLElement>('[data-asked]')!.textContent ?? '';
+        const timeline = gsap.timeline();
+        timeline
+          .set(turns, {autoAlpha: 0})
+          .set(turn, {autoAlpha: 1})
+          .set(turn.querySelectorAll('[data-asked], [data-who], [data-done], .word, [data-cite], [data-source]'), {autoAlpha: 0})
+          .set(turn.querySelector('[data-searching]'), {autoAlpha: 0, display: 'inline-flex'})
+          .set(turn.querySelector('[data-done]'), {display: 'none'})
+          .add(typeInto(typed, question))
+          .to({}, {duration: 0.35})
+          .add(() => {
+            typed.textContent = placeholder;
+          })
+          .fromTo(turn.querySelector('[data-asked]'), {autoAlpha: 0, y: 14, scale: 0.96}, {autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: 'back.out(1.6)'})
+          .to(turn.querySelectorAll('[data-who], [data-searching]'), {autoAlpha: 1, duration: 0.3, stagger: 0.1}, '+=0.15')
+          .to({}, {duration: 0.9})
+          .set(turn.querySelector('[data-searching]'), {display: 'none'})
+          .set(turn.querySelector('[data-done]'), {display: 'inline-flex'})
+          .to(turn.querySelector('[data-done]'), {autoAlpha: 1, duration: 0.25})
+          .fromTo(turn.querySelectorAll('.word'), {autoAlpha: 0, y: 4}, {autoAlpha: 1, y: 0, duration: 0.25, stagger: 0.05})
+          .fromTo(turn.querySelector('[data-cite]'), {autoAlpha: 0, scale: 0}, {autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(3)'})
+          .fromTo(turn.querySelector('[data-source]'), {autoAlpha: 0, y: 8}, {autoAlpha: 1, y: 0, duration: 0.4}, '-=0.1')
+          .add(highlight(turn.dataset.chunk ?? ''), '-=0.2')
+          .to({}, {duration: 2.6})
+          .to(turn, {autoAlpha: 0, y: -10, duration: 0.4})
+          .set(turn, {y: 0});
+        return timeline;
+      };
+
+      const loop = gsap.timeline({repeat: -1, paused: true});
+      turns.forEach((turn) => loop.add(answer(turn)));
+
+      // The source list keeps a document indexing in the corner, so the knowledge base looks alive.
+      const indexing = stage.querySelector<HTMLElement>('[data-indexing]');
+      const indexLoop = gsap.timeline({repeat: -1, repeatDelay: 2, paused: true});
+      if (indexing) {
+        indexLoop
+          .set(indexing.querySelector('[data-ready]'), {autoAlpha: 0})
+          .set(indexing.querySelector('[data-busy]'), {autoAlpha: 1})
+          .fromTo(indexing.querySelector('[data-bar]'), {scaleX: 0}, {scaleX: 1, duration: 2.4, ease: 'power1.inOut'})
+          .set(indexing.querySelector('[data-busy]'), {autoAlpha: 0})
+          .fromTo(indexing.querySelector('[data-ready]'), {autoAlpha: 0, scale: 0.6}, {autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(3)'})
+          .to(indexing.querySelector('.bar'), {autoAlpha: 0, duration: 0.3}, '<')
+          .set(indexing.querySelector('.bar'), {autoAlpha: 1}, '+=2.5')
+          .set(indexing.querySelector('[data-bar]'), {scaleX: 0}, '<');
+      }
+
+      const meters = gsap.from(stage.querySelectorAll('[data-meter]'), {scaleX: 0, duration: 1.4, ease: 'power3.out', stagger: 0.12, paused: true, delay: 1.4});
+
+      // Run the loops only while the stage is on screen.
+      ScrollTrigger.create({
+        trigger: stage,
+        start: 'top bottom',
+        end: 'bottom top',
+        onToggle: (self) => {
+          [loop, indexLoop].forEach((timeline) => (self.isActive ? timeline.play() : timeline.pause()));
+          if (self.isActive) meters.play();
+        },
+      });
+
+      // The window leans back at first and lies flat as you scroll toward it.
+      gsap.fromTo(
+        stage.querySelector('[data-tilt]'),
+        {rotateX: 14, scale: 0.94, transformPerspective: 1400, transformOrigin: '50% 0%'},
+        {rotateX: 0, scale: 1, ease: 'none', scrollTrigger: {trigger: stage, start: 'top 90%', end: 'top 20%', scrub: true}},
+      );
+
+      stage.querySelectorAll<HTMLElement>('[data-float]').forEach((float, index) => {
+        gsap.to(float, {
+          yPercent: Number(float.dataset.float),
+          ease: 'none',
+          scrollTrigger: {trigger: stage, start: 'top bottom', end: 'bottom top', scrub: true},
+        });
+        gsap.to(float.firstElementChild, {y: index % 2 ? 9 : -9, duration: 2.8 + index * 0.35, ease: 'sine.inOut', yoyo: true, repeat: -1});
+      });
+    });
+  }
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    padding-inline: 14rem;
+  }
+  .tilt {
+    will-change: transform;
+  }
+  .window {
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--paper);
+    box-shadow:
+      0 1px 2px rgb(20 20 22 / 0.06),
+      0 40px 80px -40px rgb(16 18 32 / 0.35);
+    font-size: 0.875rem;
+  }
+  .chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.75rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .crumbs {
+    color: var(--muted);
+  }
+  .crumbs strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .select {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.625rem;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    font-size: 0.8125rem;
+    box-shadow: 0 1px 1px rgb(20 20 22 / 0.05);
+  }
+  .body {
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr) minmax(0, 0.85fr);
+    min-height: 26rem;
+  }
+
+  .nav {
+    padding: 0.875rem 0.625rem;
+    border-right: 1px solid var(--rule);
+    background: var(--canvas);
+    font-size: 0.8125rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.375rem 0.75rem;
+    font-weight: 600;
+  }
+  .brand img {
+    border-radius: 3px;
+  }
+  .org {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    background: var(--paper);
+    font-weight: 500;
+  }
+  .org span {
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 3px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.6875rem;
+  }
+  .nav ul {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0;
+    list-style: none;
+  }
+  .nav li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.375rem;
+    border-radius: 4px;
+    color: var(--ink-soft);
+  }
+  .nav li.on {
+    border: 1px solid var(--edge);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 500;
+    box-shadow: 0 1px 1px rgb(20 20 22 / 0.05);
+  }
+
+  .chat {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 1rem;
+    padding: 1.25rem;
+    min-width: 0;
+  }
+  .thread {
+    display: grid;
+    align-content: start;
+  }
+  .turn {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 0.875rem;
+    align-content: start;
+  }
+  .turn.later {
+    visibility: hidden;
+  }
+  .asked {
+    justify-self: end;
+    max-width: 85%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--canvas);
+  }
+  .reply {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+  .who img {
+    border-radius: 3px;
+  }
+  .step {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  .step > span {
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .searching {
+    display: none;
+  }
+  .done {
+    display: inline-flex;
+  }
+  .spin {
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1.5px solid var(--rule);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .answer {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .word {
+    display: inline;
+  }
+  .cite {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    margin-left: 0.125rem;
+    border: 1px solid var(--edge);
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--ink-soft);
+    font: 500 0.6875rem var(--mono);
+    vertical-align: 0.1em;
+  }
+  .source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.3rem;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .source .cite {
+    margin: 0;
+  }
+  .source.warn {
+    border-color: transparent;
+    padding-left: 0;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .soft {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .composer {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    box-shadow: 0 0 0 3px rgb(43 95 227 / 0.1);
+  }
+  .typed {
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .caret {
+    width: 1.5px;
+    height: 1.1em;
+    margin-left: 1px;
+    background: var(--blue);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .send {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-left: auto;
+    border-radius: 4px;
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .doc {
+    display: grid;
+    gap: 0.875rem;
+    align-content: start;
+    padding: 1.25rem;
+    border-left: 1px solid var(--rule);
+    background: var(--canvas);
+    font-size: 0.8125rem;
+  }
+  .filename {
+    font: 0.75rem var(--mono);
+    color: var(--muted);
+  }
+  .passage {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    transition:
+      border-color 300ms,
+      background-color 300ms;
+  }
+  .passage.on {
+    border-color: var(--edge);
+    background: var(--paper);
+  }
+  .chunk {
+    font: 0.6875rem var(--mono);
+    color: var(--muted);
+  }
+  .passage h3 {
+    margin: 0.125rem 0 0.25rem;
+    font-size: 0.8125rem;
+  }
+  .passage p:last-child {
+    color: var(--muted);
+  }
+  .passage.on p:last-child {
+    color: var(--ink);
+  }
+  mark {
+    padding: 0.1rem 0;
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat left / 0% 100%;
+    color: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .passage.on mark {
+    background-size: 100% 100%;
+  }
+
+  /* Floating cards hang over the window's edges and drift at their own pace as the page scrolls. */
+  .float {
+    position: absolute;
+    z-index: 2;
+    width: 15.5rem;
+  }
+  .float.left {
+    left: 0;
+  }
+  .float.right {
+    right: 0;
+  }
+  .float.top {
+    top: 2.5rem;
+  }
+  .float.bottom {
+    bottom: -1.5rem;
+  }
+  .card {
+    padding: 0.875rem;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.96);
+    box-shadow: 0 18px 40px -20px rgb(16 18 32 / 0.35);
+    font-size: 0.8125rem;
+    backdrop-filter: blur(6px);
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.625rem;
+    font-weight: 600;
+  }
+  .count,
+  .tag {
+    padding: 0 0.375rem;
+    border-radius: 3px;
+    background: var(--canvas);
+    color: var(--muted);
+    font: 500 0.6875rem/1.4rem var(--sans);
+  }
+  .count {
+    background: var(--blue);
+    color: #fff;
+  }
+  .sources ul {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .sources li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.75rem;
+    align-items: center;
+    gap: 0.375rem 0.5rem;
+  }
+  .sources .badge,
+  .state {
+    justify-self: end;
+  }
+  .state {
+    display: grid;
+  }
+  .state .badge {
+    grid-area: 1 / 1;
+    justify-self: end;
+  }
+  .file {
+    overflow: hidden;
+    font: 0.6875rem var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: none;
+    padding: 0 0.375rem;
+    border: 1px solid;
+    border-radius: 3px;
+    font: 500 0.6875rem/1.25rem var(--sans);
+  }
+  .badge::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .badge.good {
+    border-color: rgb(21 128 61 / 0.25);
+    background: #ecfdf3;
+    color: var(--good);
+  }
+  .badge.busy {
+    visibility: hidden;
+    border-color: rgb(43 95 227 / 0.25);
+    background: #eef3ff;
+    color: var(--blue-deep);
+  }
+  .badge.warn {
+    border-color: rgb(138 90 4 / 0.25);
+    background: #fdf6e7;
+    color: var(--warn);
+    font-family: var(--mono);
+  }
+  .bar {
+    grid-column: 1 / -1;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--canvas);
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .tool {
+    border-color: #2c2c33;
+    background: #17171b;
+    color: #e8e8ee;
+  }
+  .tool-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #a9a9b6;
+    font-size: 0.75rem;
+  }
+  .pulse {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: pulse 1.6s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(74 222 128 / 0.5);
+    }
+    100% {
+      box-shadow: 0 0 0 8px rgb(74 222 128 / 0);
+    }
+  }
+  .call {
+    display: block;
+    margin-bottom: 0.625rem;
+    font-size: 0.75rem;
+  }
+  .fn {
+    color: #8fb0ff;
+  }
+  .arg {
+    color: #c7c7d1;
+  }
+  .num {
+    color: #f5c87a;
+  }
+  .checks {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0;
+    list-style: none;
+    color: #c7c7d1;
+    font-size: 0.75rem;
+  }
+  .checks li::before {
+    content: '✓';
+    margin-right: 0.4rem;
+    color: #4ade80;
+  }
+
+  .report dl {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .report dt {
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+  }
+  .report dd {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.125rem 0 0;
+  }
+  .meter {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--canvas);
+    overflow: hidden;
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--blue);
+    transform: scaleX(var(--v));
+    transform-origin: left;
+  }
+  .report .num {
+    color: var(--ink);
+    font: 500 0.75rem var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .release p:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.25rem;
+  }
+  .release .badge {
+    margin-left: auto;
+  }
+  .small {
+    font-size: 0.75rem;
+  }
+
+  .float.left .card {
+    margin-left: 0;
+  }
+  @media (max-width: 88rem) {
+    .stage {
+      padding-inline: 0;
+    }
+    .float {
+      display: none;
+    }
+  }
+  @media (max-width: 60rem) {
+    .body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    }
+    .nav {
+      display: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .body {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .doc {
+      display: none;
+    }
+  }
+</style>

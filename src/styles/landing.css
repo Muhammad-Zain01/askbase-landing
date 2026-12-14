@@ -160,6 +160,11 @@ pre {
 .button.primary:hover {
   background: var(--blue-deep);
 }
+.button.large {
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  font-size: 1rem;
+}
 .button.small {
   min-height: 2.125rem;
   padding: 0 0.875rem;

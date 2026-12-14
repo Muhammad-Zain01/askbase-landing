@@ -9,9 +9,10 @@ import {REPO_URL} from '../../data/site';
       AskBase
     </a>
     <nav aria-label="Main">
-      <a class="wide" href="/#how-it-works">How it works</a>
-      <a class="wide" href="/#features">Evaluations</a>
+      <a class="wide" href="/#features">Features</a>
       <a class="wide" href="/#tools">Tools</a>
+      <a class="wide" href="/#evaluations">Evaluations</a>
+      <a class="wide" href="/#releases">Releases</a>
       <a class="wide" href="/#share">Share</a>
       <a href="/docs/">Docs</a>
       <a href={REPO_URL}>GitHub</a>
@@ -60,7 +61,7 @@ import {REPO_URL} from '../../data/site';
   nav a:not(.button):hover {
     color: var(--ink);
   }
-  @media (max-width: 46rem) {
+  @media (max-width: 64rem) {
     nav .wide {
       display: none;
     }
