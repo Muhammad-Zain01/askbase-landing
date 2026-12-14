@@ -3,7 +3,7 @@ import {INSTALL_COMMANDS} from '../../data/site';
 import CodeBlock from './CodeBlock.astro';
 
 const facts = [
-  ['Your data stays on your disk', 'Files, the SQLite database and the Qdrant index live on the machine you run. Text goes to the model provider you pick for embeddings, answers and evaluations.'],
+  ['Your data stays on your disk', 'Files, the PostgreSQL database and the Qdrant index live on the machine you run. Text goes to the model provider you pick for embeddings, answers and evaluations.'],
   ['Provider keys are encrypted', 'Each organization’s model key is encrypted at rest. API keys and session tokens are stored only as digests.'],
   ['Organizations are isolated', 'Records and vectors are scoped to one organization. An outsider gets the same 404 as for one that does not exist.'],
 ];

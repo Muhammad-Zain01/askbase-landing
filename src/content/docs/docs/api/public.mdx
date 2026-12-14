@@ -2,9 +2,10 @@
 title: Public chat endpoints
 description: The calls behind the hosted page and widget.
 ---
-import {Aside} from '@astrojs/starlight/components';
+import {Aside, Tabs, TabItem} from '@astrojs/starlight/components';
 
-These need no key. They answer only from the live release and return `404` while the assistant is off.
+Replace `ORG_ID` with the organization ID from the hosted link under **Assistant → Sharing**.
+These calls need no key. They answer only from the live release and return `404` while the assistant is off.
 
 <Aside type="tip">
 For your own backend, use [Create a response](/docs/api/responses/). It returns plain JSON.
@@ -15,6 +16,44 @@ For your own backend, use [Create a response](/docs/api/responses/). It returns 
 ```http
 GET /api/v1/public/assistants/{org_id}
 ```
+
+<Tabs syncKey="lang">
+<TabItem label="cURL">
+
+```bash
+curl "https://askbase.example.com/api/v1/public/assistants/ORG_ID"
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js
+const response = await fetch("https://askbase.example.com/api/v1/public/assistants/ORG_ID", {
+  method: "GET",
+});
+if (!response.ok) throw new Error(`AskBase HTTP ${response.status}`);
+const data = await response.json();
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python
+import requests
+
+response = requests.request(
+    "GET",
+    "https://askbase.example.com/api/v1/public/assistants/ORG_ID",
+    timeout=30,
+)
+response.raise_for_status()
+data = response.json()
+```
+
+</TabItem>
+</Tabs>
+
+The response gives the organization name and whether answers include citations.
 
 ```json
 {"name": "Example Inc.", "show_sources": true}
@@ -29,11 +68,86 @@ POST /api/v1/public/assistants/{org_id}/chat
 The body is the same as [Create a response](/docs/api/responses/#request-body). The reply is a
 **server-sent event stream** (`text/event-stream`) that follows the AgentDock event protocol, version 3.
 
+<Tabs syncKey="lang">
+<TabItem label="cURL">
+
 ```bash
 curl -N -X POST "https://askbase.example.com/api/v1/public/assistants/ORG_ID/chat" \
   -H "Content-Type: application/json" \
-  -d '{"question": "What does the free plan include?"}'
+  -d '{"question":"What does the free plan include?"}'
 ```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js
+const response = await fetch("https://askbase.example.com/api/v1/public/assistants/ORG_ID/chat", {
+  method: "POST",
+  headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({"question":"What does the free plan include?"}),
+});
+if (!response.ok) throw new Error(`AskBase HTTP ${response.status}`);
+
+const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+let buffer = "";
+let content;
+while (!content) {
+  const {value, done} = await reader.read();
+  if (done) throw new Error("The stream ended without an answer.");
+  const frames = (buffer + value).split("\n\n");
+  buffer = frames.pop();
+  for (const frame of frames) {
+    if (!frame.startsWith("data: ")) continue; // keep-alive
+    const event = JSON.parse(frame.slice(6));
+    if (event.type === "run.failed") throw new Error(event.message);
+    if (event.type === "run.cancelled") throw new Error("The turn was cancelled.");
+    if (event.type === "run.completed") content = event.content;
+  }
+}
+const answer = content[0].text;
+const details = content[1].data; // id, status, citations, release
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python
+import json
+
+import requests
+
+response = requests.post(
+    "https://askbase.example.com/api/v1/public/assistants/ORG_ID/chat",
+    json={"question":"What does the free plan include?"},
+    stream=True,
+    timeout=60,
+)
+response.raise_for_status()
+
+content = None
+for line in response.iter_lines():
+    if not line.startswith(b"data: "):
+        continue  # blank line or keep-alive
+    event = json.loads(line[6:])
+    if event["type"] == "run.failed":
+        raise RuntimeError(event["message"])
+    if event["type"] == "run.cancelled":
+        raise RuntimeError("The turn was cancelled.")
+    if event["type"] == "run.completed":
+        content = event["content"]
+        break
+
+if content is None:
+    raise RuntimeError("The stream ended without an answer.")
+answer = content[0]["text"]
+details = content[1]["data"]  # id, status, citations, release
+```
+
+</TabItem>
+</Tabs>
+
+Before streaming begins, errors such as `404`, `422` and `429` return [JSON](/docs/api/errors/).
+After HTTP `200`, watch for `run.failed` or `run.cancelled` as well as `run.completed`.
 
 Each `data:` line is one JSON event with a `type`:
 
@@ -75,9 +189,51 @@ The example leaves out the other event envelope fields and shortens `citations`.
 POST /api/v1/public/assistants/{org_id}/answers/{exchange_id}/feedback
 ```
 
-The body and results match [Rate a response](/docs/api/feedback/).
+Use the answer ID from `askbase.answer` as `exchange_id`. Send `up` or `down`. A successful rating returns `204` with no body. See [Rate a response](/docs/api/feedback/) for errors.
+
+<Tabs syncKey="lang">
+<TabItem label="cURL">
+
+```bash
+curl -X POST "https://askbase.example.com/api/v1/public/assistants/ORG_ID/answers/7f021630438d4abc91293127594a506a/feedback" \
+  -H "Content-Type: application/json" \
+  -d '{"value":"down"}'
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js
+const response = await fetch("https://askbase.example.com/api/v1/public/assistants/ORG_ID/answers/7f021630438d4abc91293127594a506a/feedback", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({"value":"down"}),
+});
+if (!response.ok) throw new Error(`AskBase HTTP ${response.status}`);
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python
+import requests
+
+response = requests.request(
+    "POST",
+    "https://askbase.example.com/api/v1/public/assistants/ORG_ID/answers/7f021630438d4abc91293127594a506a/feedback",
+    json={"value":"down"},
+    timeout=30,
+)
+response.raise_for_status()
+```
+
+</TabItem>
+</Tabs>
 
 ## Presence
 
-The hosted page also posts to `…/answers/{exchange_id}/presence` so the owner can see which chats are open.
-It is internal; integrations do not need it.
+The hosted page and widget send `POST /api/v1/public/assistants/{org_id}/answers/{exchange_id}/presence`
+with a boolean `opened` and a positive integer `revision` to show open chats in Visitors. This internal call
+returns `204`. Integrations can skip it.

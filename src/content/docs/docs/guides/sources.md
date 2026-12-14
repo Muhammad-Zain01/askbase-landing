@@ -26,4 +26,4 @@ as the reader.
 - Select a website page to read the Markdown that was saved. **Full page** expands it.
 - Delete whole sources or individual website pages, and inspect file ingestion attempts.
 
-Indexing runs in the background. **Jobs** shows progress and errors, and lets you retry.
+Review your selection and submit it. Indexing runs in the background. **Jobs** shows progress and errors, and lets you retry. Once the job finishes, [ask a question and verify its citation](/docs/guides/chat/).

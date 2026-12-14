@@ -4,17 +4,17 @@ import CitedAnswer from './CitedAnswer.astro';
 <section class="hero">
   <div class="wrap">
     <div class="head">
-      <h1><span>Ask your documents.</span> <span>Check every answer.</span></h1>
+      <h1>Open-source AI agent with your knowledge, your tools and <span class="keep">built-in</span> evaluations.</h1>
       <div class="lede">
         <p>
-          AskBase is a self-hosted AI assistant for your files and websites. Every answer links to the passages it
-          used, so you can read the source before you trust it.
+          Add your documents and websites, extend the agent with your own tools in code, and check its answers before
+          you publish. Run it on your computer or your server.
         </p>
         <div class="actions">
           <a class="button primary" href="/docs/quickstart/">Install AskBase</a>
           <a class="button" href="/docs/">Read the docs</a>
         </div>
-        <p class="note">Open source under the MIT License. Runs on your machine or your server with Docker.</p>
+        <p class="note">Free under the MIT License. Installs with Docker.</p>
       </div>
     </div>
     <CitedAnswer />
@@ -28,18 +28,17 @@ import CitedAnswer from './CitedAnswer.astro';
   }
   .head {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: clamp(2rem, 4vw, 4rem);
     align-items: end;
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
   }
   h1 {
-    font-size: clamp(2.25rem, 4.8vw, 4.25rem);
-    line-height: 1.02;
-    letter-spacing: -0.045em;
+    font-size: clamp(2.125rem, 4.2vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
   }
-  h1 span {
-    display: block;
+  .keep {
     white-space: nowrap;
   }
   .lede {
@@ -66,11 +65,6 @@ import CitedAnswer from './CitedAnswer.astro';
     }
     .lede {
       max-width: 36rem;
-    }
-  }
-  @media (max-width: 30rem) {
-    h1 span {
-      white-space: normal;
     }
   }
 </style>

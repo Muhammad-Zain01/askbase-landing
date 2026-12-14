@@ -17,7 +17,14 @@ Homebrew, and asks before it changes the system. For unattended installation,
 [install Docker and Compose](https://docs.docker.com/engine/install/) first.
 
 The first run creates a private `.env`, builds the web app and API into one image and starts the app, a worker,
-Redis and Qdrant. Running it again rebuilds and keeps your data and settings.
+PostgreSQL, Redis and Qdrant. If setup stops, follow the reported instructions and run `./setup.sh`
+again. It keeps your data and settings.
+
+<Aside type="caution" title="Moving from a SQLite installation">
+The PostgreSQL version starts with an empty workspace. It leaves old SQLite files untouched and does
+not import them. Keep a backup of the previous installation. Complete owner setup again and enter
+your provider key before adding sources.
+</Aside>
 
 ## Use it on a VPS
 
@@ -46,19 +53,22 @@ Run these from the checkout, as the user who installed it.
 | `./setup.sh backup` | Stop briefly, take a snapshot and restart |
 | `./setup.sh update` | Back up, fast-forward a clean Git checkout and rebuild |
 
-For a port conflict, change `ASKBASE_PORT`, `ASKBASE_REDIS_PORT` or `ASKBASE_QDRANT_PORT` in `.env` and run
+For a port conflict, change `ASKBASE_PORT`, `ASKBASE_POSTGRES_PORT`, `ASKBASE_REDIS_PORT` or `ASKBASE_QDRANT_PORT` in `.env` and run
 `./setup.sh` again. Never run two installations against the same data directory.
 
 ## Back up and restore
 
 <Aside type="danger" title="Backups contain secrets">
-The archive under `backups/` includes `.env`, the database, uploads, the provider encryption key and the Redis
+The archive under `backups/` includes `.env`, uploads, the encryption key and the PostgreSQL, Redis
 and Qdrant volumes. Keep an encrypted copy off the server. Do not commit or share it.
 </Aside>
 
-To restore, stop all services. Put back the matching `.env` and `data/`, and restore the archived `redis/` and
-`qdrant/` contents into their empty Compose volumes. Do not mix a database, encryption key and vector index from
-different snapshots.
+To restore, stop all services. Put back the matching `.env` and `data/`, and restore the archived `postgres/`, `redis/` and
+`qdrant/` contents into empty Compose volumes using the same PostgreSQL major version.
+Keep the database, encryption key and vector index from the same snapshot.
+
+The automatic backup and update commands require the bundled database. If you set `DATABASE_URL`
+for an external database, arrange a coordinated backup and restore of that database and the rest of the installation.
 
 If you move the checkout, keep its folder name or set `COMPOSE_PROJECT_NAME` to the old one, so the same volumes
 are used.

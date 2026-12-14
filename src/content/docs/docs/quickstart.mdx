@@ -7,6 +7,8 @@ import {Aside, Steps} from '@astrojs/starlight/components';
 You need **Git**, **Bash**, **Docker** with Compose, and an [OpenRouter](https://openrouter.ai) or
 [OpenAI](https://platform.openai.com) API key. Node and Python run inside Docker.
 
+Already on a team that uses AskBase? Ask an administrator to [add you under Team](/docs/guides/teams/#add-people).
+
 <Steps>
 
 1. Clone the repository and run the installer.
@@ -17,8 +19,9 @@ You need **Git**, **Bash**, **Docker** with Compose, and an [OpenRouter](https:/
    ./setup.sh
    ```
 
-2. Open `http://127.0.0.1:8000`. The setup wizard asks for your name, email and a password of at least
-   10 characters, then the organization name, model provider, key, chat model and indexing settings.
+2. Wait for the services to be ready. For a remote server, [open an SSH tunnel](/docs/installation/#use-it-on-a-vps) first.
+   Open `http://127.0.0.1:8000`. The setup wizard asks for your name, email and a password of at least
+   10 characters, then the organization name, model provider, key, chat model and indexing settings. Keep the indexing defaults for your first test.
 
 3. Open **Ingestion → Add source → Web pages**, paste a public URL, choose **Single page** and start indexing.
 

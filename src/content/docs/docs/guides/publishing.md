@@ -29,6 +29,12 @@ https://askbase.example.com/a/YOUR_ORG_ID
 Anyone with the link can use the assistant. It cannot be turned on until a release is live, and turning it off
 makes every visitor endpoint return 404.
 
+## Test the hosted link
+
+Open the link in a private browser window and ask a question you tested in Chat.
+Check the answer and source visibility. You can also [embed the widget](/docs/guides/widget/)
+or [call the API from your server](/docs/api/overview/).
+
 ## When changes take effect
 
 | Change | Takes effect |

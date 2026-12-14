@@ -1,0 +1,17 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import {AUTHOR} from '../data/site';
+---
+<Default><slot /></Default>
+<p>Authored by <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a></p>
+
+<style>
+  p {
+    margin-top: 1rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.75rem;
+  }
+  a {
+    color: var(--sl-color-text-accent);
+  }
+</style>

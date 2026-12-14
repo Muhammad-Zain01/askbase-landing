@@ -9,6 +9,7 @@ POST /api/v1/responses
 ```
 
 Answers a question from the live release. Each call is saved in visitor history.
+Send `Authorization: Bearer <key>` and `Content-Type: application/json`. See [Authentication](/docs/api/authentication/).
 
 <Tabs syncKey="lang">
 <TabItem label="cURL">
@@ -61,8 +62,10 @@ data = response.json()
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `question` | string, required | 1–1,000 characters after trimming |
+| `question` | string, required | 1–1,000 characters. Whitespace is trimmed and blank questions are rejected |
 | `previous_exchange_id` | string | The `id` of the answer this question follows: 32 lowercase hexadecimal characters |
+
+Send only these two fields. Extra fields, including a draft or release selector, return `422`.
 
 ## Response
 
@@ -96,13 +99,23 @@ data = response.json()
 | --- | --- | --- |
 | `id` | string | Use it to send feedback or link a follow-up |
 | `answer` | string | Text to show. May contain markers such as `[1]` |
-| `status` | string | `answered`, `conversation` or `no_answer` |
+| `status` | string | `answered` for a grounded answer, `conversation` for a greeting or similar reply, `no_answer` for insufficient evidence |
 | `citations` | array | Passages the answer relies on. Empty when sources are hidden, and the markers are removed from `answer` |
 | `release` | integer | The release that answered |
 | `activity` | array | Present only if public tool activity is turned on |
 
 A question the documents do not cover still returns `200`, with `status` set to `no_answer`. Check `status`, not
 only the HTTP code.
+
+```json
+{
+  "id": "0c9e8b7a6d5f4e3d2c1b0a9f8e7d6c5b",
+  "answer": "I couldn't find enough information in the available sources to answer.",
+  "status": "no_answer",
+  "citations": [],
+  "release": 2
+}
+```
 
 ## Citation object
 
@@ -114,15 +127,19 @@ only the HTTP code.
 | `page` | integer or null | PDF page number |
 | `chunk` | integer | Position of the passage in its document |
 | `text` | string | The passage |
-| `source_title`, `source_url` | string | Present for web pages |
-| `document_id`, `source_id` | string | AskBase identifiers |
-| `index_version`, `chunk_size`, `chunk_overlap` | | Indexing settings of the passage |
+| `source_title` | string | Web page title |
+| `source_url` | string | Web page address |
+| `document_id` | string | Document containing this passage |
+| `source_id` | string | Original upload or website |
+| `index_version` | string | Indexing settings version |
+| `chunk_size` | integer | Chunk size used when indexing |
+| `chunk_overlap` | integer | Overlap between adjacent chunks |
 
-Optional fields that have no value are left out.
+Show `filename` and `text` so readers can verify each citation. Optional fields without values are omitted from the JSON API.
 
 ## Follow-up questions
 
-Send the last answer's `id`. AskBase loads up to four earlier exchanges from that branch.
+Send the last answer's `id`. AskBase groups the questions in Visitors and loads up to four retained exchanges from that branch.
 
 ```json
 {

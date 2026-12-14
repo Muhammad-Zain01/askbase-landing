@@ -8,7 +8,8 @@ A key belongs to one organization's assistant.
 ## Create a key
 
 [Publish a release and turn on the assistant](/docs/guides/publishing/), then open
-**Assistant → API keys → New key**.
+**Assistant → API keys → New key**. Name the key and copy it. Keys start with `ab_`.
+A key works only while the assistant is on and a release is live.
 
 :::caution[Shown once]
 AskBase shows the full key only when you create it. If you lose it, delete it and create another.

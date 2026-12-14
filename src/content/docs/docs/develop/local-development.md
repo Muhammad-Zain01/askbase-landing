@@ -12,7 +12,7 @@ npm --prefix frontend ci
 ./run.sh
 ```
 
-Redis and Qdrant run in Docker. The API, worker and Vite run on your machine.
+PostgreSQL, Redis and Qdrant run in Docker. The API, worker and Vite run on your machine.
 
 | Service | Address |
 | --- | --- |
@@ -20,11 +20,12 @@ Redis and Qdrant run in Docker. The API, worker and Vite run on your machine.
 | Interactive API reference | `http://127.0.0.1:8000/docs` |
 | Qdrant dashboard | `http://127.0.0.1:6333/dashboard` |
 
-Ctrl+C stops the local processes and leaves Redis and Qdrant running.
+Ctrl+C stops the local processes and leaves PostgreSQL, Redis and Qdrant running.
 
 ## Checks
 
-Use disposable test services. Set `TEST_QDRANT_URL` and `TEST_REDIS_URL` to keep tests away from a real
+Set `TEST_DATABASE_URL` to a disposable PostgreSQL database where the test role can create schemas.
+Tests create and drop a separate schema per test. Use disposable test services. Set `TEST_QDRANT_URL` and `TEST_REDIS_URL` to keep tests away from a real
 installation. The defaults are Qdrant on port 6333 and Redis database 15 on port 6380. Install pytest first.
 
 ```bash
@@ -36,7 +37,12 @@ npm --prefix frontend run build
 ```
 
 The worker process test also needs `TEST_WORKER_REDIS_URL`, a separate disposable broker. Live web provider
-tests spend credits and only run with `ASKBASE_TEST_LIVE_WEB=1` and dedicated keys.
+tests can spend credits on searches, crawls and research. To opt in, supply dedicated `FIRECRAWL_API_KEY`
+and `CONTEXTDEV_API_KEY` values in your environment and run the following command.
+
+```bash
+ASKBASE_TEST_LIVE_WEB=1 backend/.venv/bin/python -m pytest backend/tests/test_live_web.py
+```
 
 ## Contributing
 

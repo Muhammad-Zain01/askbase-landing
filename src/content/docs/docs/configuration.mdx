@@ -11,6 +11,7 @@ Models, keys, chunking and assistant behaviour are set per organization inside t
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ASKBASE_PORT` | `8000` | Loopback port for the app and API |
+| `ASKBASE_POSTGRES_PORT` | `5433` | Loopback port for PostgreSQL |
 | `ASKBASE_REDIS_PORT` | `6380` | Loopback port for Redis |
 | `ASKBASE_QDRANT_PORT` | `6333` | Loopback port for Qdrant |
 | `ASKBASE_PUBLIC_URL` | empty | The HTTPS origin people use when the app is published |
@@ -35,9 +36,10 @@ callable, because they are meant for that.
 
 ## Storage
 
-- The SQLite database and uploaded files are under `data/`.
-- Docker volumes hold the Qdrant index and the Redis queue.
-- Each organization's provider key is stored encrypted in SQLite. The installation's encryption key is in `data/`.
+- Uploaded files and the installation encryption key live under `data/`.
+- Docker volumes hold the PostgreSQL database, Qdrant index and Redis queue. PostgreSQL stores encrypted provider keys.
+- The launchers generate `ASKBASE_DB_PASSWORD` once in the private `.env`. Set `DATABASE_URL` only if you
+  manage PostgreSQL separately.
 
 ## Models
 

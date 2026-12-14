@@ -1,0 +1,73 @@
+---
+import CodeBlock from './CodeBlock.astro';
+
+const example = `class Order(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    number: int
+
+Operation(
+    operation_id="shop.order",
+    name="look_up_order",
+    description="Read the current status of an order.",
+    schema=Order,          # the only input the model controls
+    kind="tool",
+    connection_id="shop",
+    check_access=check_access,
+    identity=lambda args: args.number,
+    execute=look_up,       # your code
+)`;
+---
+<section class="section tinted" id="tools">
+  <div class="wrap layout">
+    <div class="copy">
+      <h2>Give it your own tools</h2>
+      <p>Describe an operation in Python and register it. The agent picks it when a question calls for it, and cites what it returns.</p>
+      <ul>
+        <li>Inputs are checked against your schema</li>
+        <li>Access is checked again when the call runs</li>
+        <li>Each reply has a fixed budget of tool calls</li>
+      </ul>
+      <p>Web search through Firecrawl or Context.dev is already built in.</p>
+      <p class="scope">Tools run in workspace draft chat today. Published assistants answer from your knowledge only.</p>
+      <a href="/docs/develop/adding-tools/">How to add a tool</a>
+    </div>
+    <div class="code">
+      <CodeBlock label="Defining a tool" code={example} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+  }
+  .copy {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .copy p {
+    color: var(--ink-soft);
+  }
+  ul {
+    display: grid;
+    gap: 0.375rem;
+    padding-left: 1.125rem;
+    font-size: 0.9375rem;
+  }
+  .copy .scope {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .code {
+    min-width: 0;
+  }
+  @media (max-width: 56rem) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

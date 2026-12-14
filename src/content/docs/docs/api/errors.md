@@ -3,13 +3,14 @@ title: Errors
 description: Status codes, error bodies and what to retry.
 ---
 
-Errors are JSON with a `detail` property.
+HTTP errors return JSON with a `detail` property. Once [public chat](/docs/api/public/#ask-a-question)
+starts streaming, an error arrives as a `run.failed` event inside a successful HTTP response.
 
 ```json
 {"detail": "The API key is not valid."}
 ```
 
-Validation failures (`422`) return `detail` as a list:
+Validation failures (`422`) return `detail` as a list. Each item gives the field location (`loc`), message (`msg`) and error type (`type`).
 
 ```json
 {
@@ -28,10 +29,10 @@ Error text never includes your documents, prompts, keys or the provider's own me
 | `401` | Missing or invalid API key |
 | `404` | Assistant unavailable, or unknown exchange |
 | `409` | The answer to rate is still being generated |
-| `422` | Invalid request. Fix it before retrying |
+| `422` | Missing, invalid or unexpected field. Fix it before retrying |
 | `429` | [Rate limit](/docs/api/rate-limits/) reached |
-| `502` | The model provider failed. Check provider settings |
-| `503` | A required service is unavailable |
+| `502` | Check the model provider key, available credits and upstream service |
+| `503` | A required service such as Qdrant or Redis is unavailable |
 
 ## What to retry
 

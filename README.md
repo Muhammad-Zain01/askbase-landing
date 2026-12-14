@@ -1,7 +1,10 @@
 # AskBase website
 
-Landing page and developer documentation for [AskBase](https://github.com/Muhammad-Zain01/askbase), built with
+Landing page and developer documentation for [AskBase](https://github.com/Muhammad-Zain01/askbase), the
+open-source AI agent with your knowledge, your tools and built-in evaluations. Built with
 [Astro](https://astro.build) and [Starlight](https://starlight.astro.build).
+
+Authored by [Muhammad Zain](https://muhammad-zain.com).
 
 ## Run it
 
@@ -16,8 +19,9 @@ npm run dev
 | --- | --- |
 | `npm run dev` | Dev server at `http://localhost:4321` |
 | `npm run check` | Type-check |
+| `npm test` | Check API examples and authentication boundaries |
 | `npm run build` | Static site in `dist/` |
-| `npm run preview` | Serve the build. Docs search only works here, not in `dev` |
+| `npm run preview` | Serve the build |
 
 Set `SITE_URL` when building for production to get canonical URLs and a sitemap:
 
@@ -32,6 +36,7 @@ SITE_URL=https://your-domain.example npm run build
 | `src/pages/index.astro` | Landing page, assembled from `src/components/landing/` |
 | `src/content/docs/docs/` | Documentation pages, served under `/docs/` |
 | `astro.config.mjs` | Docs sidebar |
+| `src/components/Docs*.astro`, `src/styles/docs.css` | Docs sidebar filter, page title, footer and theme |
 | `src/assets/screenshots/` | Copied from the app repository; refresh them when the UI changes |
 
 The documentation describes behaviour of the AskBase app. Update it when the app changes.
