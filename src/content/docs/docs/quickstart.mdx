@@ -1,0 +1,37 @@
+---
+title: Quickstart
+description: Install AskBase and get your first cited answer.
+---
+import {Aside, Steps} from '@astrojs/starlight/components';
+
+You need **Git**, **Bash**, **Docker** with Compose, and an [OpenRouter](https://openrouter.ai) or
+[OpenAI](https://platform.openai.com) API key. Node and Python run inside Docker.
+
+<Steps>
+
+1. Clone the repository and run the installer.
+
+   ```bash
+   git clone https://github.com/Muhammad-Zain01/askbase.git
+   cd askbase
+   ./setup.sh
+   ```
+
+2. Open `http://127.0.0.1:8000`. The setup wizard asks for your name, email and a password of at least
+   10 characters, then the organization name, model provider, key, chat model and indexing settings.
+
+3. Open **Ingestion → Add source → Web pages**, paste a public URL, choose **Single page** and start indexing.
+
+4. When the job finishes in **Jobs**, open **Chat** and ask a question the page answers. For a pricing page,
+   try "What does the free plan include?"
+
+5. Open the citation to read the supporting passage, or select **Inspect retrieval** to see the other passages
+   that were found.
+
+</Steps>
+
+<Aside type="caution" title="Keep it private until setup is done">
+The first person to complete the wizard becomes the owner.
+</Aside>
+
+Next, [run your first evaluation](/docs/guides/evaluations/) or [publish the assistant](/docs/guides/publishing/).

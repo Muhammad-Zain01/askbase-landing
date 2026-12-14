@@ -1,0 +1,50 @@
+---
+import {Image} from 'astro:assets';
+import inspector from '../../assets/screenshots/inspector.png';
+---
+<section class="section tinted">
+  <div class="wrap">
+    <div class="intro">
+      <h2>See what the model saw</h2>
+      <p>When an answer looks wrong, open the retrieval inspector. It tells you whether the right passage was never found, or was found and misread.</p>
+    </div>
+    <figure class="shot">
+      <Image src={inspector} alt="AskBase chat with the retrieval inspector open, listing five passages with their ranks and similarity scores" widths={[640, 960, 1440, 1800]} sizes="(max-width: 76rem) 100vw, 1200px" />
+    </figure>
+    <dl>
+      <div>
+        <dt>Rank and score</dt>
+        <dd>Every retrieved passage, in order, with its similarity score.</dd>
+      </div>
+      <div>
+        <dt>What reached the model</dt>
+        <dd>Which passages were sent, and which the answer actually cites.</dd>
+      </div>
+      <div>
+        <dt>Time spent searching</dt>
+        <dd>Retrieval latency for the turn, apart from the model’s own work.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    color: var(--ink-soft);
+  }
+  @media (max-width: 44rem) {
+    dl {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+  }
+</style>

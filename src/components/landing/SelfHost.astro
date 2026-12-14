@@ -1,0 +1,75 @@
+---
+import {INSTALL_COMMANDS} from '../../data/site';
+import CodeBlock from './CodeBlock.astro';
+
+const facts = [
+  ['Your data stays on your disk', 'Files, the SQLite database and the Qdrant index live on the machine you run. Text goes to the model provider you pick for embeddings, answers and evaluations.'],
+  ['Provider keys are encrypted', 'Each organization’s model key is encrypted at rest. API keys and session tokens are stored only as digests.'],
+  ['Organizations are isolated', 'Records and vectors are scoped to one organization. An outsider gets the same 404 as for one that does not exist.'],
+];
+---
+<section class="section">
+  <div class="wrap">
+    <div class="split">
+      <div class="intro">
+        <h2>Running in three commands</h2>
+        <p>You need Git, Bash, Docker with Compose and an OpenRouter or OpenAI API key. The installer starts the app, a worker, Redis and Qdrant.</p>
+      </div>
+      <div class="install">
+        <CodeBlock label="Install commands" code={INSTALL_COMMANDS} />
+        <p>Then open <code>http://127.0.0.1:8000</code> and follow the setup wizard. <a href="/docs/installation/">Installing on a VPS</a></p>
+      </div>
+    </div>
+    <dl>
+      {facts.map(([title, body]) => (
+        <div>
+          <dt>{title}</dt>
+          <dd>{body}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    margin-bottom: 3.5rem;
+  }
+  .split .intro {
+    margin: 0;
+    align-content: start;
+  }
+  .install {
+    display: grid;
+    gap: 0.875rem;
+    align-content: start;
+    min-width: 0;
+    font-size: 0.9375rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  dl > div {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.25rem;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin-top: 0.25rem;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 52rem) {
+    .split,
+    dl {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+title: Architecture
+description: Components, request flow and storage.
+---
+import {FileTree} from '@astrojs/starlight/components';
+
+| Component | Technology |
+| --- | --- |
+| Web app | React, TypeScript, Vite, Tailwind CSS |
+| API | FastAPI, SQLAlchemy, Alembic, SQLite |
+| Agent | LangChain `create_agent` on LangGraph |
+| Evaluation | Ragas |
+| Vectors | Qdrant |
+| Jobs | Celery worker with Redis |
+| Deployment | Docker Compose |
+
+## Flow
+
+1. **Ingest.** The API saves the input and queues a job. The worker extracts text, splits it into chunks, embeds
+   them and writes vectors and metadata to the organization's draft collection.
+2. **Answer.** One agent serves every channel. The server binds the organization, target and settings; the model
+   cannot choose them.
+3. **Publish.** The draft's points and vectors are copied into a new release collection without embedding again,
+   and an alias is moved to it.
+4. **Evaluate.** The worker runs approved questions through the same answer pipeline and scores them.
+
+## Vector collections
+
+| Name | Purpose |
+| --- | --- |
+| `org_<id>_draft` | Working copy |
+| `org_<id>_r<N>` | Release `N`, never modified |
+| `org_<id>_live` | Alias pointing at the live release |
+
+Names are derived in one Qdrant access layer. The alias is the single source of truth for what is live.
+
+## Repository layout
+
+<FileTree>
+- backend/
+  - app/
+    - routers/ HTTP routes
+    - controllers/
+    - services/ includes `rag_service.py`, the agent
+    - repositories/ database and Qdrant access
+    - models/
+    - schemas/
+    - tools/ tool registry and web adapters
+    - agent_events/ event stream mapping
+    - workers/ Celery
+  - migrations/ Alembic
+  - tests/
+- frontend/
+  - src/
+    - app/pages/
+    - features/
+    - lib/api/
+    - ui/ shared controls
+- compose.yaml
+- setup.sh install and operate
+- run.sh local development
+</FileTree>

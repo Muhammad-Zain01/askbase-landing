@@ -1,0 +1,76 @@
+---
+import CitedAnswer from './CitedAnswer.astro';
+---
+<section class="hero">
+  <div class="wrap">
+    <div class="head">
+      <h1><span>Ask your documents.</span> <span>Check every answer.</span></h1>
+      <div class="lede">
+        <p>
+          AskBase is a self-hosted AI assistant for your files and websites. Every answer links to the passages it
+          used, so you can read the source before you trust it.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="/docs/quickstart/">Install AskBase</a>
+          <a class="button" href="/docs/">Read the docs</a>
+        </div>
+        <p class="note">Open source under the MIT License. Runs on your machine or your server with Docker.</p>
+      </div>
+    </div>
+    <CitedAnswer />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 7vw, 5.5rem) var(--section);
+    border-bottom: 1px solid var(--rule);
+  }
+  .head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  h1 {
+    font-size: clamp(2.25rem, 4.8vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+  .lede {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .lede > p:first-child {
+    font-size: 1.125rem;
+    color: var(--ink-soft);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .note {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  @media (max-width: 60rem) {
+    .head {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .lede {
+      max-width: 36rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    h1 span {
+      white-space: normal;
+    }
+  }
+</style>

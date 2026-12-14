@@ -1,0 +1,64 @@
+---
+title: Installation and operations
+description: Install on a laptop or VPS, then manage, back up and update the stack.
+---
+import {Aside} from '@astrojs/starlight/components';
+
+The same installer works on macOS and Linux, on your laptop or on a VPS.
+
+```bash
+git clone https://github.com/Muhammad-Zain01/askbase.git
+cd askbase
+./setup.sh
+```
+
+The installer offers to install missing Docker packages on Ubuntu and Debian, or Docker Desktop on macOS with
+Homebrew, and asks before it changes the system. For unattended installation,
+[install Docker and Compose](https://docs.docker.com/engine/install/) first.
+
+The first run creates a private `.env`, builds the web app and API into one image and starts the app, a worker,
+Redis and Qdrant. Running it again rebuilds and keeps your data and settings.
+
+## Use it on a VPS
+
+The default installation only listens on the server's loopback address. Open a tunnel from your computer, keep
+it running and visit `http://127.0.0.1:8000`.
+
+```bash
+ssh -N -L 8000:127.0.0.1:8000 USER@SERVER
+```
+
+To let other people reach the app, put your own HTTPS reverse proxy in front of it and set
+`ASKBASE_PUBLIC_URL` to the address they use. Finish the setup wizard first. See
+[Configuration](/docs/configuration/#hosting-behind-https).
+
+## Manage the installation
+
+Run these from the checkout, as the user who installed it.
+
+| Command | What it does |
+| --- | --- |
+| `./setup.sh status` | Show container status and health |
+| `./setup.sh logs` | Follow recent logs until Ctrl+C |
+| `./setup.sh stop` | Stop services and keep data |
+| `./setup.sh start` | Start the installed images |
+| `./setup.sh restart` | Restart with the current configuration |
+| `./setup.sh backup` | Stop briefly, take a snapshot and restart |
+| `./setup.sh update` | Back up, fast-forward a clean Git checkout and rebuild |
+
+For a port conflict, change `ASKBASE_PORT`, `ASKBASE_REDIS_PORT` or `ASKBASE_QDRANT_PORT` in `.env` and run
+`./setup.sh` again. Never run two installations against the same data directory.
+
+## Back up and restore
+
+<Aside type="danger" title="Backups contain secrets">
+The archive under `backups/` includes `.env`, the database, uploads, the provider encryption key and the Redis
+and Qdrant volumes. Keep an encrypted copy off the server. Do not commit or share it.
+</Aside>
+
+To restore, stop all services. Put back the matching `.env` and `data/`, and restore the archived `redis/` and
+`qdrant/` contents into their empty Compose volumes. Do not mix a database, encryption key and vector index from
+different snapshots.
+
+If you move the checkout, keep its folder name or set `COMPOSE_PROJECT_NAME` to the old one, so the same volumes
+are used.

@@ -1,0 +1,74 @@
+---
+import {LICENSE_URL, REPO_URL} from '../../data/site';
+---
+<footer>
+  <div class="wrap grid">
+    <div>
+      <strong>AskBase</strong>
+      <p>Self-hosted answers from your documents and websites, with the passages behind them.</p>
+    </div>
+    <nav aria-label="Documentation">
+      <h2>Documentation</h2>
+      <a href="/docs/">Introduction</a>
+      <a href="/docs/quickstart/">Quickstart</a>
+      <a href="/docs/api/overview/">HTTP API</a>
+      <a href="/docs/develop/architecture/">Architecture</a>
+    </nav>
+    <nav aria-label="Project">
+      <h2>Project</h2>
+      <a href={REPO_URL}>Source on GitHub</a>
+      <a href={`${REPO_URL}/issues`}>Issues</a>
+      <a href={LICENSE_URL}>MIT License</a>
+    </nav>
+  </div>
+  <div class="wrap legal">© 2026 Muhammad Zain. Released under the MIT License.</div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--rule);
+    background: var(--canvas);
+    padding-block: 3.5rem 2rem;
+    font-size: 0.9375rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+  }
+  p {
+    max-width: 22rem;
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+  nav {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  h2 {
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+  nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  .legal {
+    margin-top: 3rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .grid > div {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

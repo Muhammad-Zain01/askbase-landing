@@ -1,0 +1,29 @@
+---
+title: Organizations and teams
+description: Separate knowledge bases, members and roles.
+---
+
+An organization owns its sources, settings, conversations, evaluations and keys. Organizations cannot see each
+other's data. Create more from the sidebar with **Create organization**.
+
+Each organization has one assistant. Use a second organization for a separate body of knowledge.
+
+## Roles
+
+| Role | May |
+| --- | --- |
+| Member | Add sources, chat, read releases and history, promote visitor questions, run evaluations, see the team |
+| Admin | Also publish and roll back, change settings and the assistant, manage keys, rename the organization, manage members and admins |
+| Owner | Also change or remove owners |
+
+The person who creates an organization is its founding owner and cannot be removed.
+
+## Add people
+
+An admin adds members by email under **Team**. A new account needs a password. An existing account is added by
+email alone and keeps its credentials. There is no public sign-up after the first account.
+
+## Accounts
+
+**My account** shows your details, lets you change your password and lists recent sign-ins. Changing the password
+signs out your other browsers.

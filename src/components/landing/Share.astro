@@ -1,0 +1,117 @@
+---
+import {Image} from 'astro:assets';
+import hosted from '../../assets/screenshots/hosted.png';
+import CodeBlock from './CodeBlock.astro';
+
+const widget = `<script src="https://askbase.example.com/askbase-widget.js"
+        data-assistant="YOUR_ORG_ID" defer></script>`;
+
+const request = `curl -X POST "https://askbase.example.com/api/v1/responses" \\
+  -H "Authorization: Bearer $ASKBASE_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"question": "What does the free plan include?"}'`;
+
+const tabs = [
+  {id: 'hosted', label: 'Hosted page', text: 'Turn the assistant on and share a link. Visitors need no account.', href: '/docs/guides/publishing/', link: 'Publish your assistant'},
+  {id: 'widget', label: 'Website widget', text: 'One script tag adds a chat button to the websites you allow.', href: '/docs/guides/widget/', link: 'Set up the widget'},
+  {id: 'api', label: 'API', text: 'Call it from your server with a key. The reply is JSON with the answer, its status and citations.', href: '/docs/api/responses/', link: 'API reference'},
+];
+---
+<section class="section tinted" id="share">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Put it where people ask</h2>
+      <p>All three answer from the live release, and you decide whether visitors see the citations.</p>
+    </div>
+
+    <div data-tabs>
+      <div class="tablist" role="tablist" aria-label="Ways to share">
+        {tabs.map((tab, index) => (
+          <button type="button" role="tab" id={`tab-${tab.id}`} aria-controls={`panel-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>{tab.label}</button>
+        ))}
+      </div>
+      {tabs.map((tab, index) => (
+        <div class="panel" role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={index !== 0}>
+          <div class="about">
+            <p>{tab.text}</p>
+            <a href={tab.href}>{tab.link}</a>
+          </div>
+          {tab.id === 'hosted' && (
+            <figure class="shot">
+              <Image src={hosted} alt="Hosted assistant page showing a visitor’s question and a cited answer" widths={[480, 800, 1200]} sizes="(max-width: 60rem) 100vw, 760px" />
+            </figure>
+          )}
+          {tab.id === 'widget' && <CodeBlock label="Widget embed code" code={widget} />}
+          {tab.id === 'api' && <CodeBlock label="API request" code={request} />}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((other) => {
+        const on = other === tab;
+        other.setAttribute('aria-selected', String(on));
+        other.tabIndex = on ? 0 : -1;
+        document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        const step = {ArrowRight: 1, ArrowLeft: -1}[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const next = tabs[(index + step + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+  });
+</script>
+
+<style>
+  .tablist {
+    display: flex;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--edge);
+    margin-bottom: 2rem;
+  }
+  [role='tab'] {
+    padding: 0.625rem 0;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: 500 0.9375rem var(--sans);
+    cursor: pointer;
+  }
+  [role='tab'][aria-selected='true'] {
+    border-bottom-color: var(--blue);
+    color: var(--ink);
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .about {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+  .about p {
+    color: var(--ink-soft);
+  }
+  @media (max-width: 60rem) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+interface Props {
+  code: string;
+  label: string;
+}
+const {code, label} = Astro.props;
+---
+<div class="codeblock" data-codeblock>
+  <pre tabindex="0" aria-label={label}><code>{code}</code></pre>
+  <button type="button">Copy</button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-codeblock]').forEach((block) => {
+    const button = block.querySelector('button')!;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(block.querySelector('code')!.textContent ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Press Ctrl+C';
+        getSelection()?.selectAllChildren(block.querySelector('code')!);
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+  });
+</script>

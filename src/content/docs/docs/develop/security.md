@@ -1,0 +1,31 @@
+---
+title: Security model
+description: Tenant isolation, secrets and public access.
+---
+
+## Tenant isolation
+
+Every tenant-owned table has an `org_id` and every query filters by it. Vector collections are per organization.
+A user who is not a member gets `404` for an organization, the same as for one that does not exist.
+
+## Secrets
+
+| Secret | Storage |
+| --- | --- |
+| Passwords | Salted scrypt hashes |
+| Session tokens | SHA-256 digests; the cookie is `HttpOnly` and `SameSite=Lax` |
+| Response API keys | SHA-256 digests, shown once |
+| Model provider and web tool keys | Encrypted per organization |
+
+## Public access
+
+Visitor endpoints serve only the live release of an assistant that is turned on, and are
+[rate limited](/docs/api/rate-limits/). Only the hosted page can be framed, and only by the websites you allow.
+
+Sign-ins are rate limited and recorded.
+
+## Your responsibilities
+
+Put HTTPS in front of a published installation and set `ASKBASE_PUBLIC_URL`. Protect `data/`, `.env` and backups.
+Anyone with a hosted link can ask questions, so only add content you are willing to share to an assistant you
+turn on.

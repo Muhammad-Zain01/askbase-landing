@@ -1,0 +1,24 @@
+---
+import Closing from '../components/landing/Closing.astro';
+import Faq from '../components/landing/Faq.astro';
+import Features from '../components/landing/Features.astro';
+import Hero from '../components/landing/Hero.astro';
+import Inspector from '../components/landing/Inspector.astro';
+import SelfHost from '../components/landing/SelfHost.astro';
+import Share from '../components/landing/Share.astro';
+import Workflow from '../components/landing/Workflow.astro';
+import Landing from '../layouts/Landing.astro';
+---
+<Landing
+  title="AskBase: ask your documents, check every answer"
+  description="A self-hosted AI assistant that answers questions about your documents and websites, and links each answer to the passages it used."
+>
+  <Hero />
+  <Inspector />
+  <Workflow />
+  <Features />
+  <Share />
+  <SelfHost />
+  <Faq />
+  <Closing />
+</Landing>

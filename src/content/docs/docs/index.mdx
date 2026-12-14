@@ -1,0 +1,32 @@
+---
+title: Introduction
+description: What AskBase is, how it works and where to start.
+---
+import {CardGrid, LinkCard} from '@astrojs/starlight/components';
+
+AskBase is a self-hosted assistant that answers questions using your documents and websites. Each answer
+links to the passages it used, so you can check it before you share it with visitors.
+
+<CardGrid>
+  <LinkCard title="Quickstart" description="Install AskBase and get your first cited answer." href="/docs/quickstart/" />
+  <LinkCard title="HTTP API" description="Ask your published assistant from your own server." href="/docs/api/overview/" />
+  <LinkCard title="Website widget" description="Add a chat button to your site." href="/docs/guides/widget/" />
+  <LinkCard title="Architecture" description="How ingestion, answering and releases fit together." href="/docs/develop/architecture/" />
+</CardGrid>
+
+## Core concepts
+
+| Concept | Meaning |
+| --- | --- |
+| Organization | The tenant. It owns its sources, settings, conversations, evaluations and keys. |
+| Draft | The working knowledge base. Ingestion writes here. |
+| Release | A fixed copy of the draft and its answer settings, made when you publish. |
+| Live release | The one release visitors are answered from. You can move it back to an earlier one. |
+| Assistant | The single public face of an organization: instructions, model, sharing and keys. |
+
+## From draft to live
+
+1. **Build a draft.** Add sources and ask questions in Chat. Open a citation to check the passage.
+2. **Check the answers.** Run [evaluations](/docs/guides/evaluations/) against reference answers.
+3. **Publish a release.** [Turn on the assistant](/docs/guides/publishing/). Later edits stay in the draft until you publish again.
+4. **Learn from visitors.** Review [conversations and feedback](/docs/guides/visitors/) and turn questions into test cases.

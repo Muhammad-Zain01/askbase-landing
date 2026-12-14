@@ -1,0 +1,34 @@
+---
+title: Website widget
+description: Add a chat button to your website.
+---
+import {Steps} from '@astrojs/starlight/components';
+
+The widget adds a chat button to your site. It answers from the same live release as the hosted page and needs no
+API key.
+
+<Steps>
+
+1. [Publish a release and turn on the assistant](/docs/guides/publishing/).
+
+2. Under **Assistant → Widget → Allowed websites**, add the exact origin of your site, such as
+   `https://www.example.com`, and save. Use **Add website** for each further address, up to 20. Include the port
+   for local addresses, such as `http://localhost:3000`. Leave out paths.
+
+3. Copy the embed code and paste it before the closing `</body>` tag.
+
+   ```html
+   <script src="https://askbase.example.com/askbase-widget.js" data-assistant="YOUR_ORG_ID" defer></script>
+   ```
+
+4. Reload your site and send a test question.
+
+</Steps>
+
+Visitors must be able to reach your AskBase address, so a loopback installation only works for local testing.
+
+## If the widget does not open
+
+Compare your site's scheme, host and port with the saved origin. `example.com` and `www.example.com` are
+separate origins and need separate entries. If your site sends a Content Security Policy, allow the AskBase
+origin in `script-src` and `frame-src`.

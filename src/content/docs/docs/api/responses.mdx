@@ -1,0 +1,134 @@
+---
+title: Create a response
+description: Ask a question and receive a grounded answer with citations.
+---
+import {Tabs, TabItem} from '@astrojs/starlight/components';
+
+```http
+POST /api/v1/responses
+```
+
+Answers a question from the live release. Each call is saved in visitor history.
+
+<Tabs syncKey="lang">
+<TabItem label="cURL">
+
+```bash
+curl -X POST "https://askbase.example.com/api/v1/responses" \
+  -H "Authorization: Bearer $ASKBASE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What does the free plan include?"}'
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js
+const response = await fetch('https://askbase.example.com/api/v1/responses', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${process.env.ASKBASE_API_KEY}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({question: 'What does the free plan include?'}),
+});
+if (!response.ok) throw new Error(`AskBase HTTP ${response.status}`);
+const data = await response.json();
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python
+import os
+
+import requests
+
+response = requests.post(
+    "https://askbase.example.com/api/v1/responses",
+    headers={"Authorization": f"Bearer {os.environ['ASKBASE_API_KEY']}"},
+    json={"question": "What does the free plan include?"},
+    timeout=60,
+)
+response.raise_for_status()
+data = response.json()
+```
+
+</TabItem>
+</Tabs>
+
+## Request body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `question` | string, required | 1–1,000 characters after trimming |
+| `previous_exchange_id` | string | The `id` of the answer this question follows: 32 lowercase hexadecimal characters |
+
+## Response
+
+```json
+{
+  "id": "7f021630438d4abc91293127594a506a",
+  "answer": "The free plan includes three seats. [1]",
+  "status": "answered",
+  "citations": [
+    {
+      "id": 1,
+      "score": 0.83,
+      "document_id": "d_5c1e0a",
+      "source_id": "s_4bfe82",
+      "source_url": "https://example.org/pricing",
+      "source_title": "Pricing",
+      "index_version": "v1",
+      "chunk_size": 1000,
+      "chunk_overlap": 150,
+      "filename": "Pricing",
+      "page": null,
+      "chunk": 3,
+      "text": "The free plan includes three seats."
+    }
+  ],
+  "release": 2
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Use it to send feedback or link a follow-up |
+| `answer` | string | Text to show. May contain markers such as `[1]` |
+| `status` | string | `answered`, `conversation` or `no_answer` |
+| `citations` | array | Passages the answer relies on. Empty when sources are hidden, and the markers are removed from `answer` |
+| `release` | integer | The release that answered |
+| `activity` | array | Present only if public tool activity is turned on |
+
+A question the documents do not cover still returns `200`, with `status` set to `no_answer`. Check `status`, not
+only the HTTP code.
+
+## Citation object
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | integer | The marker used in `answer` |
+| `score` | number or null | Relevance score. Higher is closer |
+| `filename` | string | The file or page |
+| `page` | integer or null | PDF page number |
+| `chunk` | integer | Position of the passage in its document |
+| `text` | string | The passage |
+| `source_title`, `source_url` | string | Present for web pages |
+| `document_id`, `source_id` | string | AskBase identifiers |
+| `index_version`, `chunk_size`, `chunk_overlap` | | Indexing settings of the passage |
+
+Optional fields that have no value are left out.
+
+## Follow-up questions
+
+Send the last answer's `id`. AskBase loads up to four earlier exchanges from that branch.
+
+```json
+{
+  "question": "And for annual plans?",
+  "previous_exchange_id": "7f021630438d4abc91293127594a506a"
+}
+```
+
+Treat the ID as private, and omit it to start a new conversation. You cannot send your own message history.

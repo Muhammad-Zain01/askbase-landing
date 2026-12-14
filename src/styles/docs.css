@@ -1,0 +1,45 @@
+/* Starlight dressed in the AskBase product look: ink on white, one blue, hairlines and tight corners. */
+:root {
+  --sl-font: 'Geist Variable', system-ui, sans-serif;
+  --sl-font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+  --sl-content-width: 46rem;
+  --sl-color-accent-low: #1b2a55;
+  --sl-color-accent: #3f6fe8;
+  --sl-color-accent-high: #c6d5ff;
+  --sl-color-white: #f4f4f6;
+  --sl-color-gray-1: #e4e4e9;
+  --sl-color-gray-2: #bbbbc4;
+  --sl-color-gray-3: #85858f;
+  --sl-color-gray-4: #53535c;
+  --sl-color-gray-5: #33333b;
+  --sl-color-gray-6: #202026;
+  --sl-color-black: #141416;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e6edff;
+  --sl-color-accent: #2b5fe3;
+  --sl-color-accent-high: #1c43a8;
+  --sl-color-white: #141416;
+  --sl-color-gray-1: #232328;
+  --sl-color-gray-2: #3b3b43;
+  --sl-color-gray-3: #5c5c66;
+  --sl-color-gray-4: #8a8a94;
+  --sl-color-gray-5: #c9c9cf;
+  --sl-color-gray-6: #ececee;
+  --sl-color-gray-7: #f7f7f8;
+  --sl-color-black: #ffffff;
+}
+
+.site-title img {
+  border-radius: 4px;
+}
+
+.sl-markdown-content :is(h1, h2, h3),
+.content-panel h1 {
+  letter-spacing: -0.015em;
+}
+
+.expressive-code {
+  --ec-brdRad: 6px;
+}

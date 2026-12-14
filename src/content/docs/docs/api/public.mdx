@@ -1,0 +1,83 @@
+---
+title: Public chat endpoints
+description: The calls behind the hosted page and widget.
+---
+import {Aside} from '@astrojs/starlight/components';
+
+These need no key. They answer only from the live release and return `404` while the assistant is off.
+
+<Aside type="tip">
+For your own backend, use [Create a response](/docs/api/responses/). It returns plain JSON.
+</Aside>
+
+## Get the assistant
+
+```http
+GET /api/v1/public/assistants/{org_id}
+```
+
+```json
+{"name": "Example Inc.", "show_sources": true}
+```
+
+## Ask a question
+
+```http
+POST /api/v1/public/assistants/{org_id}/chat
+```
+
+The body is the same as [Create a response](/docs/api/responses/#request-body). The reply is a
+**server-sent event stream** (`text/event-stream`) that follows the AgentDock event protocol, version 3.
+
+```bash
+curl -N -X POST "https://askbase.example.com/api/v1/public/assistants/ORG_ID/chat" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What does the free plan include?"}'
+```
+
+Each `data:` line is one JSON event with a `type`:
+
+| Type | Meaning |
+| --- | --- |
+| `run.started` | The turn began |
+| `tool.called`, `tool.progress`, `tool.completed`, `tool.failed` | Tool activity, if public activity is on |
+| `message.started`, `message.completed` | The final answer |
+| `run.completed` | Finished |
+| `run.failed` | Failed. Read `message`; `code` is `answer_failed` or `busy` |
+| `run.cancelled` | Stopped |
+
+The answer arrives whole, after it has been validated; it is not streamed word by word. Lines beginning with `:`
+are keep-alives.
+
+In `run.completed`, `content` holds the answer text and a custom part named `askbase.answer` with `id`, `status`,
+`citations` and `release`:
+
+```json
+{
+  "type": "run.completed",
+  "finishReason": "stop",
+  "content": [
+    {"type": "text", "text": "The free plan includes three seats. [1]"},
+    {
+      "type": "custom",
+      "name": "askbase.answer",
+      "data": {"id": "7f021630438d4abc91293127594a506a", "status": "answered", "citations": [], "release": 2}
+    }
+  ]
+}
+```
+
+The example leaves out the other event envelope fields and shortens `citations`.
+
+## Rate an answer
+
+```http
+POST /api/v1/public/assistants/{org_id}/answers/{exchange_id}/feedback
+```
+
+The body and results match [Rate a response](/docs/api/feedback/).
+
+## Presence
+
+The hosted page also posts to `…/answers/{exchange_id}/presence` so the owner can see which chats are open.
+It is internal; integrations do not need it.

@@ -1,0 +1,67 @@
+---
+import mark from '../../assets/mark.svg?url';
+import {REPO_URL} from '../../data/site';
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <img src={mark} alt="" width="26" height="26" />
+      AskBase
+    </a>
+    <nav aria-label="Main">
+      <a class="wide" href="/#how-it-works">How it works</a>
+      <a class="wide" href="/#features">Features</a>
+      <a class="wide" href="/#share">Share</a>
+      <a href="/docs/">Docs</a>
+      <a href={REPO_URL}>GitHub</a>
+      <a class="button primary small wide" href="/docs/quickstart/">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 3.75rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .brand img {
+    border-radius: 4px;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.9375rem;
+  }
+  nav a:not(.button) {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  nav a:not(.button):hover {
+    color: var(--ink);
+  }
+  @media (max-width: 46rem) {
+    nav .wide {
+      display: none;
+    }
+  }
+</style>
