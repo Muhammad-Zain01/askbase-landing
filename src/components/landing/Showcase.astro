@@ -62,10 +62,10 @@ const chapters = [
 ];
 
 const shots = {
-  knowledge: {image: ingestion, url: 'ingestion', alt: 'Ingestion page listing three indexed documents, each marked Ready'},
+  knowledge: {image: ingestion, url: 'knowledge', alt: 'Knowledge page listing six indexed documents, each marked Ready'},
   answers: {image: inspector, url: 'chat', alt: 'Chat with the retrieval inspector open, listing passages with their ranks and similarity scores'},
   evaluations: {image: questions, url: 'evaluations/questions', alt: 'Evaluation questions list with review status for each question'},
-  versions: {image: versions, url: 'versions', alt: 'Two versions sharing a knowledge snapshot, with their models and tools'},
+  versions: {image: versions, url: 'versions', alt: 'Three published versions with Team and billing marked as the latest'},
   visitors: {image: visitors, url: 'visitors', alt: 'Visitor conversations with status and feedback for each one'},
 } as const;
 type Shot = keyof typeof shots;
@@ -73,16 +73,16 @@ const isShot = (id: string): id is Shot => id in shots;
 
 // Spotlights and cursors are placed in percentages of the screenshot, so they stay on their target at any size.
 const spots: Record<string, Array<[number, number, number, number]>> = {
-  knowledge: [[18.2, 26, 79.4, 5.6]],
+  knowledge: [[20, 29.2, 76.7, 5.8]],
   answers: [
-    [35.1, 35.9, 15.8, 3.4],
-    [76.6, 20, 22, 20.4],
+    [36.4, 71.8, 16, 4],
+    [76.3, 30, 22, 23.7],
   ],
-  evaluations: [[74.7, 12.6, 10.3, 4.2]],
-  versions: [[87.1, 10.1, 10.6, 4.4]],
-  visitors: [[18.2, 31.6, 79.4, 5.6]],
+  evaluations: [[71.3, 10.9, 11.2, 4.5]],
+  versions: [[85.1, 10.9, 11.6, 4.5]],
+  visitors: [[20, 36, 76.7, 5.8]],
 };
-const cursors: Record<string, [number, number]> = {evaluations: [81, 16], versions: [93, 14]};
+const cursors: Record<string, [number, number]> = {evaluations: [78, 14], versions: [93, 14]};
 
 // A tiny one-pass highlighter for the code shown in the scenes.
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -305,7 +305,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                   <div class="ov l b card wide" data-card>
                     <p class="ov-head"><strong>Report · Draft</strong><span class="tag">Sample</span></p>
                     <div class="progress"><span data-progress></span></div>
-                    <p class="soft small"><span data-count="4">4</span> of 4 approved questions</p>
+                    <p class="soft small"><span data-count="5">5</span> of 5 approved questions</p>
                     <dl class="ragas">
                       {ragas.map(([label, value]) => (
                         <div data-row>
@@ -387,11 +387,11 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
               {chapter.id === 'visitors' && (
                 <>
                   <div class="ov l t card" data-card>
-                    <p class="ov-head"><strong>Last 5 conversations</strong></p>
+                    <p class="ov-head"><strong>Last 3 conversations</strong></p>
                     <dl class="stats">
                       <div data-row><dt>Rated helpful</dt><dd data-count="3">3</dd></div>
                       <div data-row><dt>Rated unhelpful</dt><dd data-count="0">0</dd></div>
-                      <div data-row><dt>No answer found</dt><dd class="warn" data-count="1">1</dd></div>
+                      <div data-row><dt>No answer found</dt><dd class="warn" data-count="0">0</dd></div>
                     </dl>
                   </div>
                   <div class="ov r b card transcript" data-card>
@@ -401,7 +401,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                     <div class="promote" data-promote>
                       <p class="label">Reference answer</p>
                       <p class="field"><span data-type="There is no mobile app yet. Larkwell runs in any modern browser.">There is no mobile app yet. Larkwell runs in any modern browser.</span></p>
-                      <span class="key" data-key>Promote to question</span>
+                      <span class="key" data-key>Use as a test</span>
                     </div>
                     <p class="toast" data-toast><span class="badge plain">To review</span> Added to evaluation questions</p>
                   </div>
