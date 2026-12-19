@@ -4,7 +4,7 @@ import mark from '../../assets/mark.svg?url';
 import ingestion from '../../assets/screenshots/ingestion.png';
 import inspector from '../../assets/screenshots/inspector.png';
 import questions from '../../assets/screenshots/questions.png';
-import releases from '../../assets/screenshots/releases.png';
+import versions from '../../assets/screenshots/versions.png';
 import visitors from '../../assets/screenshots/visitors.png';
 
 // A guided tour of the whole workflow. On wide screens the section pins and scrolling plays each chapter; on narrow
@@ -14,7 +14,7 @@ const chapters = [
     id: 'knowledge',
     label: 'Knowledge',
     title: 'Bring every document and page',
-    body: 'Upload PDF, Markdown and text files, or import website pages. AskBase indexes them into a private draft.',
+    body: 'Upload PDF, Word, Markdown and text files, or import website pages. AskBase indexes them into a private draft.',
     link: {href: '/docs/guides/sources/', label: 'Adding sources'},
   },
   {
@@ -28,28 +28,28 @@ const chapters = [
     id: 'tools',
     label: 'Custom tools',
     title: 'Give the agent your own tools',
-    body: 'Register a Python operation with a strict schema. Web tools are built in. Tools run in draft chat.',
+    body: 'Try tools in Draft chat. Choose web, MCP and Custom API operations for each version. Python tools stay in Draft.',
     link: {href: '/docs/develop/adding-tools/', label: 'Adding a tool'},
   },
   {
     id: 'evaluations',
     label: 'Evaluations',
     title: 'Measure quality before you publish',
-    body: 'Run approved questions against the draft or any release. Ragas scores answers, Recall, MRR and nDCG score retrieval.',
+    body: 'Run approved questions against the draft or any version. Ragas scores answers, Recall, MRR and nDCG score retrieval.',
     link: {href: '/docs/guides/evaluations/', label: 'How evaluations work'},
   },
   {
-    id: 'releases',
-    label: 'Releases',
+    id: 'versions',
+    label: 'Versions',
     title: 'Visitors only see what you publish',
-    body: 'Publishing copies the draft into a fixed release and points visitors at it. Roll back by moving the pointer.',
+    body: 'Publishing copies the draft into a fixed version that your channels serve. Roll back by pinning a channel to an earlier one.',
     link: {href: '/docs/guides/publishing/', label: 'Publishing'},
   },
   {
     id: 'share',
     label: 'Share',
     title: 'Put it where people ask',
-    body: 'A hosted page, a chat widget for your website or a JSON API. All three answer from the live release.',
+    body: 'Offer Web chat, Widget, API, Slack or Gmail. Each channel can follow the latest version or stay pinned to one you choose.',
     link: {href: '/docs/guides/widget/', label: 'Set up the widget'},
   },
   {
@@ -65,7 +65,7 @@ const shots = {
   knowledge: {image: ingestion, url: 'ingestion', alt: 'Ingestion page listing three indexed documents, each marked Ready'},
   answers: {image: inspector, url: 'chat', alt: 'Chat with the retrieval inspector open, listing passages with their ranks and similarity scores'},
   evaluations: {image: questions, url: 'evaluations/questions', alt: 'Evaluation questions list with review status for each question'},
-  releases: {image: releases, url: 'releases', alt: 'Releases page with the live release, its models and the list of kept releases'},
+  versions: {image: versions, url: 'versions', alt: 'Two versions sharing a knowledge snapshot, with their models and tools'},
   visitors: {image: visitors, url: 'visitors', alt: 'Visitor conversations with status and feedback for each one'},
 } as const;
 type Shot = keyof typeof shots;
@@ -79,10 +79,10 @@ const spots: Record<string, Array<[number, number, number, number]>> = {
     [76.6, 20, 22, 20.4],
   ],
   evaluations: [[74.7, 12.6, 10.3, 4.2]],
-  releases: [[87.1, 10.1, 10.6, 4.4]],
+  versions: [[87.1, 10.1, 10.6, 4.4]],
   visitors: [[18.2, 31.6, 79.4, 5.6]],
 };
-const cursors: Record<string, [number, number]> = {evaluations: [81, 16], releases: [93, 14]};
+const cursors: Record<string, [number, number]> = {evaluations: [81, 16], versions: [93, 14]};
 
 // A tiny one-pass highlighter for the code shown in the scenes.
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -112,10 +112,10 @@ const json = `{
     "filename": "support-handbook.md",
     "chunk": 1
   }],
-  "release": 2
+  "version": 2
 }`.split('\n');
 const highlightJson = (line: string) =>
-  escape(line).replace(/("[^"]*")(\s*:)?|\b(\d+)\b/g, (match, string, colon, number) =>
+  escape(line).replace(/("[^"]*")(\s*:)?|\b(\d+)\b/g, (_match, string, colon, number) =>
     string ? `<i class="${colon ? 'k' : 's'}">${string}</i>${colon ?? ''}` : `<i class="t">${number}</i>`,
   );
 
@@ -233,7 +233,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                       </div>
                       <div class="page-cards">{Array.from({length: 6}, () => <span><i></i><i></i><i></i></span>)}</div>
                       <div class="widget" data-widget>
-                        <p class="w-head"><img src={mark} alt="" width="18" height="18" /> Larkwell assistant <span class="soft">Release #2</span></p>
+                        <p class="w-head"><img src={mark} alt="" width="18" height="18" /> Larkwell assistant <span class="soft">Version #2</span></p>
                         <div class="w-body">
                           <p class="w-ask" data-w-ask>How long is the trial?</p>
                           <p class="w-dots" data-w-dots><i></i><i></i><i></i></p>
@@ -324,12 +324,12 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                     </dl>
                   </div>
                   <div class="ov r b card" data-card>
-                    <p class="ov-head"><strong>Draft vs release #2</strong><span class="tag">Sample</span></p>
+                    <p class="ov-head"><strong>Draft vs version #2</strong><span class="tag">Sample</span></p>
                     <table class="compare">
                       <thead><tr><th></th><th>Draft</th><th>#2</th></tr></thead>
                       <tbody>
-                        {compare.map(([label, draft, release]) => (
-                          <tr data-row><th>{label}</th><td>{draft}</td><td class="soft">{release}</td></tr>
+                        {compare.map(([label, draft, version]) => (
+                          <tr data-row><th>{label}</th><td>{draft}</td><td class="soft">{version}</td></tr>
                         ))}
                       </tbody>
                     </table>
@@ -338,7 +338,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                 </>
               )}
 
-              {chapter.id === 'releases' && (
+              {chapter.id === 'versions' && (
                 <>
                   <div class="ov l t card" data-card>
                     <p class="ov-head"><strong>Draft</strong><span class="badge plain">Private</span></p>
@@ -349,19 +349,19 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                     <p class="soft small">Tested in chat and evaluated. Visitors cannot see it yet.</p>
                   </div>
                   <div class="ov r b card" data-card>
-                    <p class="ov-head"><strong>Releases</strong><span class="soft small">Each is a fixed copy</span></p>
+                    <p class="ov-head"><strong>Versions</strong><span class="soft small">Each is a fixed copy</span></p>
                     <div class="rail">
                       <ol>
-                        {rail.map((release) => (
-                          <li class:list={{fresh: release.fresh}} data-release={release.number}>
-                            <span class="mono soft">#{release.number}</span>
-                            <span>{release.name}</span>
+                        {rail.map((version) => (
+                          <li class:list={{fresh: version.fresh}} data-version={version.number}>
+                            <span class="mono soft">#{version.number}</span>
+                            <span>{version.name}</span>
                           </li>
                         ))}
                       </ol>
                       <span class="live" data-live><span class="badge good">Live</span></span>
                     </div>
-                    <p class="visitors" data-pop><span class="pulse" aria-hidden="true"></span> Visitors now read release #3</p>
+                    <p class="visitors" data-pop><span class="pulse" aria-hidden="true"></span> Visitors now read version #3</p>
                   </div>
                 </>
               )}
@@ -370,11 +370,11 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                 <>
                   <div class="ov l t card dark" data-card>
                     <p class="ov-head"><strong>Widget</strong><span class="soft">One script tag</span></p>
-                    <pre class="snippet"><span class="ln" data-line><i class="k">&lt;script</i></span><span class="ln" data-line>  <i class="t">src</i>=<i class="s">"…/askbase-widget.js"</i></span><span class="ln" data-line>  <i class="t">data-assistant</i>=<i class="s">"YOUR_ORG_ID"</i></span><span class="ln" data-line>  <i class="t">defer</i><i class="k">&gt;&lt;/script&gt;</i></span></pre>
+                    <pre class="snippet"><span class="ln" data-line><i class="k">&lt;script</i></span><span class="ln" data-line>  <i class="t">src</i>=<i class="s">"…/askbase-widget.js"</i></span><span class="ln" data-line>  <i class="t">data-assistant</i>=<i class="s">"YOUR_CHANNEL_ID"</i></span><span class="ln" data-line>  <i class="t">defer</i><i class="k">&gt;&lt;/script&gt;</i></span></pre>
                   </div>
                   <div class="ov l b card" data-card>
                     <p class="ov-head"><strong>Hosted page</strong><span class="badge good">On</span></p>
-                    <p class="mono link">askbase.example.com/a/YOUR_ORG_ID</p>
+                    <p class="mono link">askbase.example.com/a/YOUR_CHANNEL_ID</p>
                     <p class="soft small">Share the link. Visitors need no account.</p>
                   </div>
                   <div class="ov r t card dark wide" data-card>
@@ -395,7 +395,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                     </dl>
                   </div>
                   <div class="ov r b card transcript" data-card>
-                    <p class="ov-head"><strong>Conversation</strong><span class="soft">Release #2</span></p>
+                    <p class="ov-head"><strong>Conversation</strong><span class="soft">Version #2</span></p>
                     <p class="bubble visitor" data-bubble>Do you offer a mobile app?</p>
                     <p class="bubble bot" data-bubble>I could not find that in the documents. <span class="badge warn" data-pop>no_answer</span></p>
                     <div class="promote" data-promote>
@@ -474,13 +474,13 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
           .from($('[data-row]', cards[1]), {x: 12, autoAlpha: 0, stagger: 0.1}, '-=0.2')
           .from($('[data-pop]', cards[1]), {scale: 0.6, autoAlpha: 0, ease: 'back.out(3)'});
         break;
-      case 'releases': {
-        const rows = $('[data-release]');
+      case 'versions': {
+        const rows = $('[data-version]');
         tl.from(cards[0], {x: -30, autoAlpha: 0})
           .from($('[data-row]', cards[0]), {x: -10, autoAlpha: 0, stagger: 0.12}, '-=0.2')
           .from(cards[1], {y: 40, autoAlpha: 0});
         click();
-        // The new release slides into the list, then the live pointer moves up onto it.
+        // The new version slides into the list, then the live pointer moves up onto it.
         tl.from(spots, {autoAlpha: 0, scale: 1.2}, '<')
           .from(rows[0], {height: 0, autoAlpha: 0, x: 20, duration: 0.6}, '+=0.1')
           .from(one('[data-live]'), {y: () => rows[1].offsetHeight + 1, duration: 0.8, ease: 'power2.inOut'}, '+=0.2')
@@ -1341,7 +1341,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
     font-weight: 500;
   }
 
-  /* Releases */
+  /* Versions */
   .changes li {
     display: flex;
     align-items: center;

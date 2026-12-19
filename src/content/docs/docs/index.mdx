@@ -11,7 +11,7 @@ your documents and websites and links to the passages it used, so you can check 
   <LinkCard title="Quickstart" description="Install AskBase and get your first cited answer." href="/docs/quickstart/" />
   <LinkCard title="HTTP API" description="Ask your published assistant from your own server." href="/docs/api/overview/" />
   <LinkCard title="Website widget" description="Add a chat button to your site." href="/docs/guides/widget/" />
-  <LinkCard title="Architecture" description="How ingestion, answering and releases fit together." href="/docs/develop/architecture/" />
+  <LinkCard title="Architecture" description="How ingestion, answering and versions fit together." href="/docs/develop/architecture/" />
 </CardGrid>
 
 ## Core concepts
@@ -20,13 +20,13 @@ your documents and websites and links to the passages it used, so you can check 
 | --- | --- |
 | Organization | The tenant. It owns its sources, settings, conversations, evaluations and keys. |
 | Draft | The working knowledge base. Ingestion writes here. |
-| Release | A fixed copy of the draft and its answer settings, made when you publish. |
-| Live release | The one release visitors are answered from. You can move it back to an earlier one. |
-| Assistant | The single public face of an organization: instructions, model, sharing and keys. |
+| Version | A fixed, named copy of the draft, its answer settings and its tools, made when you publish. |
+| Assistant | The organization's answer settings: instructions, model and passages per search. |
+| Channel | A way to reach the assistant: Web chat, Widget, API, Slack or Gmail. Each serves the latest version or one you pin. |
 
-## From draft to live
+## From draft to visitors
 
 1. **Build a draft.** Add sources and ask questions in Chat. Open a citation to check the passage.
 2. **Check the answers.** Run [evaluations](/docs/guides/evaluations/) against reference answers.
-3. **Publish a release.** [Turn on the assistant](/docs/guides/publishing/). Later edits stay in the draft until you publish again.
+3. **Publish a version** and [turn on a channel](/docs/guides/publishing/). Later edits stay in the draft until you publish again.
 4. **Learn from visitors.** Review [conversations and feedback](/docs/guides/visitors/) and turn questions into test cases.

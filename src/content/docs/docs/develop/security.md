@@ -15,17 +15,17 @@ A user who is not a member gets `404` for an organization, the same as for one t
 | Passwords | Salted scrypt hashes |
 | Session tokens | SHA-256 digests; the cookie is `HttpOnly` and `SameSite=Lax` |
 | Response API keys | SHA-256 digests, shown once |
-| Model provider and web tool keys | Encrypted per organization |
+| Model provider, web tool, channel and connector secrets | Encrypted per organization |
 
 ## Public access
 
-Visitor endpoints serve only the live release of an assistant that is turned on, and are
-[rate limited](/docs/api/rate-limits/). Only the hosted page can be framed, and only by the websites you allow.
+Visitor endpoints serve only the version of a channel that is turned on, and are
+[rate limited](/docs/api/rate-limits/). Only widgets can be framed. Each widget permits the AskBase site and the websites you allow. Anyone with the Widget ID can call its public endpoints.
 
 Sign-ins are rate limited and recorded.
 
 ## Your responsibilities
 
 Put HTTPS in front of a published installation and set `ASKBASE_PUBLIC_URL`. Protect `data/`, `.env` and backups.
-Anyone with a hosted link can ask questions, so only add content you are willing to share to an assistant you
-turn on.
+Anyone with a hosted link can ask questions, so only add content you are willing to share to a version a
+channel serves. A version with a write operation lets anyone who reaches that channel make the change.

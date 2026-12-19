@@ -20,8 +20,9 @@ import {FileTree} from '@astrojs/starlight/components';
    them and writes vectors and metadata to the organization's draft collection.
 2. **Answer.** One agent serves every channel. The server binds the organization, target and settings; the model
    cannot choose them.
-3. **Publish.** The draft's points and vectors are copied into a new release collection without embedding again,
-   and an alias is moved to it.
+3. **Publish.** The draft's points and vectors are copied into a new snapshot collection without embedding again,
+   and a named version is recorded over it. Saving a version as a new version records another version over the same
+   snapshot and writes nothing to Qdrant.
 4. **Evaluate.** The worker runs approved questions through the same answer pipeline and scores them.
 
 ## Vector collections
@@ -29,10 +30,11 @@ import {FileTree} from '@astrojs/starlight/components';
 | Name | Purpose |
 | --- | --- |
 | `org_<id>_draft` | Working copy |
-| `org_<id>_r<N>` | Release `N`, never modified |
-| `org_<id>_live` | Alias pointing at the live release |
+| `org_<id>_s<N>` | Knowledge snapshot `N`, made when version `N` was published and never modified |
 
-Names are derived in one Qdrant access layer. The alias is the single source of truth for what is live.
+Names are derived in one Qdrant access layer, which takes snapshot numbers only. A version row records which snapshot
+it reads, and a channel's pin in PostgreSQL decides which version it serves. A snapshot is deleted only when no
+version reads it any more.
 
 ## Repository layout
 

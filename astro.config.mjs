@@ -43,6 +43,7 @@ export default defineConfig({
             'docs/guides/sources',
             'docs/guides/chat',
             'docs/guides/web-tools',
+            'docs/guides/remote-tools',
             'docs/guides/evaluations',
             'docs/guides/publishing',
             'docs/guides/widget',

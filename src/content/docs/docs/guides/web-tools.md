@@ -1,9 +1,10 @@
 ---
 title: Web tools
-description: Let draft chat search and read the web through Firecrawl or Context.dev.
+description: Let draft chat and chosen versions search and read the web through Firecrawl or Context.dev.
 ---
 
-In chat, web tools are available **only in the workspace Draft**. Visitors, releases and evaluations
+In the workspace Draft, web tools follow the switches on **Tools**. A published version can use them only if
+you chose them in the **Tools** section when you published or saved it; they are off by default. Evaluations
 never call them. Choose a model that supports tool calls and JSON output under **Settings → Model provider**.
 
 ## Connect a provider
@@ -15,8 +16,8 @@ Owners and admins do this under **Settings → Integrations**.
    `https://docs.example.org`. Use **Add website** for each origin. Leave out paths, queries and wildcards.
    Switching the restriction off keeps the list and allows any public HTTPS site.
 3. Save and test a public page. A successful **Page reading** test verifies the connection.
-4. Open **Tools → Add tool → Web search** or **Settings → Integrations → Capabilities**.
-   If you connect from Tools, test the page and choose **Continue to capabilities**.
+4. Open **Tools → Add tool → Web search**, or **Settings → Integrations** and choose **Connect** or **Manage**.
+   Both open the Web search page. Test a page and choose **Continue to capabilities**.
 5. Select the provider, review its switches and limits and choose **Add web search**. New tools start with
    general search, news search and page reading selected.
 
@@ -48,7 +49,7 @@ organization gets `WEB_RATE_LIMIT` web attempts per minute.
 - Explicitly ask for **Web research** to use Context.dev Answers or Firecrawl Agent. Lowering the Firecrawl
   credit cap from its default of 50 can stop a request early.
 
-Choose **Configure** on the Web search row to change providers or limits. Each provider remembers its settings.
+Open the Web search row's menu and choose **Configure** to change providers or limits. Each provider remembers its settings.
 **Save changes** applies the selected provider and capabilities to the next Draft message, including in an existing chat.
 Only the active provider runs. Parallel calls share the four-call total for the turn.
 

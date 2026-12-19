@@ -12,8 +12,8 @@ Each organization has one assistant. Use a second organization for a separate bo
 
 | Role | May |
 | --- | --- |
-| Member | Add sources, chat, read releases and history, promote visitor questions, run evaluations, see the team |
-| Admin | Also publish and roll back, change settings and the assistant, manage keys, rename the organization, manage members and admins |
+| Member | Add sources, chat, read versions and history, promote visitor questions, run evaluations, see the team |
+| Admin | Also publish, pin channels to versions, manage channels, tools, settings and keys, rename the organization, manage members and admins |
 | Owner | Also change or remove owners |
 
 The person who creates an organization is its founding owner and cannot be removed.

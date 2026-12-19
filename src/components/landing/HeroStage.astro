@@ -45,7 +45,7 @@ const turns = [
 const nav = [
   ['Ingestion', 'M3 4.5C3 3.7 5.2 3 8 3s5 .7 5 1.5S10.8 6 8 6 3 5.3 3 4.5Zm0 0v7C3 12.3 5.2 13 8 13s5-.7 5-1.5v-7M3 8c0 .8 2.2 1.5 5 1.5S13 8.8 13 8'],
   ['Chat', 'M3 4h10v6.5H7L4 13v-2.5H3z'],
-  ['Releases', 'M8 13V3m0 0L4.5 6.5M8 3l3.5 3.5'],
+  ['Versions', 'M8 13V3m0 0L4.5 6.5M8 3l3.5 3.5'],
   ['Tools', 'M10.5 3.2a3 3 0 0 0-3.6 3.9L3 11l2 2 3.9-3.9a3 3 0 0 0 3.9-3.6L11 7.3 8.7 5z'],
   ['Visitors', 'M6 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-3.5 5c0-1.9 1.6-3.2 3.5-3.2s3.5 1.3 3.5 3.2M11 7.5a1.7 1.7 0 1 0 0-3.4m1 8.4c0-1.5-.6-2.6-1.8-3.1'],
   ['Questions', 'M3 4.5 4 5.5 6 3.5M3 10.5l1 1 2-2M8 4.5h5M8 10.5h5'],
@@ -103,9 +103,9 @@ const nav = [
   </div>
 
   <div class="float right bottom" data-float="-12">
-    <div class="card release">
+    <div class="card version">
       <p><strong>Support policies</strong> <span class="soft">#2</span> <span class="badge good">Live</span></p>
-      <p class="soft small">Visitors read this release. Your draft stays private.</p>
+      <p class="soft small">Visitors read this version. Your draft stays private.</p>
     </div>
   </div>
 
@@ -806,13 +806,13 @@ const nav = [
     font: 500 0.75rem var(--mono);
     font-variant-numeric: tabular-nums;
   }
-  .release p:first-child {
+  .version p:first-child {
     display: flex;
     align-items: center;
     gap: 0.375rem;
     margin-bottom: 0.25rem;
   }
-  .release .badge {
+  .version .badge {
     margin-left: auto;
   }
   .small {

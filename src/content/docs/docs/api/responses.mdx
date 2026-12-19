@@ -8,7 +8,7 @@ import {Tabs, TabItem} from '@astrojs/starlight/components';
 POST /api/v1/responses
 ```
 
-Answers a question from the live release. Each call is saved in visitor history.
+Answers a question from the version the key's channel serves. Each call is saved in conversation history.
 Send `Authorization: Bearer <key>` and `Content-Type: application/json`. See [Authentication](/docs/api/authentication/).
 
 <Tabs syncKey="lang">
@@ -63,9 +63,9 @@ data = response.json()
 | Field | Type | Description |
 | --- | --- | --- |
 | `question` | string, required | 1–1,000 characters. Whitespace is trimmed and blank questions are rejected |
-| `previous_exchange_id` | string | The `id` of the answer this question follows: 32 lowercase hexadecimal characters |
+| `previous_exchange_id` | string | The `id` of a retained answer on this API channel (32 lowercase hexadecimal characters) |
 
-Send only these two fields. Extra fields, including a draft or release selector, return `422`.
+Send only these two fields. Extra fields, including a draft or version selector, return `422`.
 
 ## Response
 
@@ -91,7 +91,7 @@ Send only these two fields. Extra fields, including a draft or release selector,
       "text": "The free plan includes three seats."
     }
   ],
-  "release": 2
+  "version": 2
 }
 ```
 
@@ -101,7 +101,7 @@ Send only these two fields. Extra fields, including a draft or release selector,
 | `answer` | string | Text to show. May contain markers such as `[1]` |
 | `status` | string | `answered` for a grounded answer, `conversation` for a greeting or similar reply, `no_answer` for insufficient evidence |
 | `citations` | array | Passages the answer relies on. Empty when sources are hidden, and the markers are removed from `answer` |
-| `release` | integer | The release that answered |
+| `version` | integer | The version that answered |
 | `activity` | array | Present only if public tool activity is turned on |
 
 A question the documents do not cover still returns `200`, with `status` set to `no_answer`. Check `status`, not
@@ -113,7 +113,7 @@ only the HTTP code.
   "answer": "I couldn't find enough information in the available sources to answer.",
   "status": "no_answer",
   "citations": [],
-  "release": 2
+  "version": 2
 }
 ```
 
@@ -139,7 +139,7 @@ Show `filename` and `text` so readers can verify each citation. Optional fields 
 
 ## Follow-up questions
 
-Send the last answer's `id`. AskBase groups the questions in Visitors and loads up to four retained exchanges from that branch.
+Send the last answer's `id`. AskBase groups the questions into one conversation and loads up to four retained exchanges from that branch.
 
 ```json
 {

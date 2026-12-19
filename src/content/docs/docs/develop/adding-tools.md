@@ -3,8 +3,9 @@ title: Adding agent tools
 description: How authenticated draft chat loads additional tool groups.
 ---
 
-The knowledge search is always available. Additional tool groups load **only in authenticated workspace Draft
-chat**, never for visitors, releases or evaluations.
+Knowledge search starts on. Owners and admins can pause it for Draft chat. Python tool groups load **only in authenticated workspace Draft
+chat**, never for visitors, versions or evaluations. A version freezes web capabilities and reviewed remote
+operations instead, and every turn binds from one tool policy.
 
 ## The pieces
 
@@ -28,6 +29,13 @@ A group factory receives the turn, the tool service and the question, and return
 operations this organization is allowed to use. Add the factory to `DRAFT_GROUPS` in
 `backend/app/tools/registry.py`. Keep provider-specific logic in an adapter.
 
+Keep the factory free of side effects. The admin catalog calls it with an empty question to list the available
+operations. Choose stable operation IDs and reserve `knowledge` and `web` for the built-in switches. Restart
+the backend and turn on the operation in **Tools** for each organization. The test adapter in
+`backend/tests/tool_adapters.py` shows how to register an operation.
+
+For connections that require no code, see [MCP and custom APIs](/docs/guides/remote-tools/).
+
 ## Rules the registry enforces
 
 - A whole parallel batch is validated before any handler runs.
@@ -35,5 +43,5 @@ operations this organization is allowed to use. Add the factory to `DRAFT_GROUPS
 - `tool` evidence needs a stable `point_id`.
 - Provider error text is never passed to the model.
 
-`backend/tests/test_tool_registry.py` contains a complete test-only ticket adapter. Use it as the example, and do
+`backend/tests/tool_adapters.py` contains a complete test-only ticket adapter. Use it as the example, and do
 not register it in the application.

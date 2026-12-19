@@ -15,7 +15,8 @@ https://askbase.example.com/api/v1
 | --- | --- | --- |
 | [`POST /responses`](/docs/api/responses/) | Ask a question and get a cited answer | Required |
 | [`POST /responses/{id}/feedback`](/docs/api/feedback/) | Rate an answer | Required |
-| [`/public/assistants/…`](/docs/api/public/) | The calls behind the hosted page and widget | None |
+| [`/public/channels/…`](/docs/api/public/) | Hosted Web chat | None |
+| [`/public/widgets/…`](/docs/api/public/) | Embedded widget | None |
 
 ## Conventions
 

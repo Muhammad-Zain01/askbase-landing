@@ -15,7 +15,7 @@ Models, keys, chunking and assistant behaviour are set per organization inside t
 | `ASKBASE_REDIS_PORT` | `6380` | Loopback port for Redis |
 | `ASKBASE_QDRANT_PORT` | `6333` | Loopback port for Qdrant |
 | `ASKBASE_PUBLIC_URL` | empty | The HTTPS origin people use when the app is published |
-| `RELEASE_RETENTION` | `5` | How many of the newest releases to keep. The live one is always kept. |
+| `VERSION_RETENTION` | `5` | How many of the newest versions to keep. Versions a channel serves or an evaluation uses are always kept. |
 | `VISITOR_RATE_LIMIT` | `20` | Questions per minute for one visitor or one API key |
 | `WEB_RATE_LIMIT` | `20` | Web tool attempts per minute for one organization |
 | `CHAT_CONCURRENCY` | `16` | Simultaneous browser chat turns. Extra turns get a busy reply. |
@@ -43,9 +43,10 @@ callable, because they are meant for that.
 
 ## Models
 
-Choose OpenRouter or OpenAI per organization, under **Settings → Model provider**. Pick a chat model that
+Choose the chat provider per organization, under **Settings → Model provider**: OpenAI, Anthropic, Gemini or
+OpenRouter. Indexing and evaluation need OpenAI or OpenRouter. Pick a chat model that
 supports tool calls and JSON output. The embedding models are `openai/text-embedding-3-small` (default) and
 `openai/text-embedding-3-large`, chosen under **Settings → Indexing**.
 
 Changing the provider, embedding model, chunk size or overlap empties the draft and indexes every document again.
-Published releases keep their own settings and vectors.
+Published versions keep their own settings and vectors.

@@ -17,7 +17,7 @@ for (const page of ['responses', 'feedback', 'public']) {
       assert.deepEqual(snippets.map(match => match[1]), ['bash', 'js', 'python']);
       for (const [, language, code] of snippets) {
         const url = code.match(/https:\/\/askbase\.example\.com(\/api\/v1\/[^'"]+)/)?.[1];
-        assert.equal(url?.replace('ORG_ID', '{org_id}').replace(/[0-9a-f]{32}/, '{exchange_id}'), path);
+        assert.equal(url?.replace('CHANNEL_ID', '{channel_id}').replace(/[0-9a-f]{32}/, '{exchange_id}'), path);
         if (page === 'public') {
           assert.doesNotMatch(code, /Authorization|ASKBASE_API_KEY/);
         } else {

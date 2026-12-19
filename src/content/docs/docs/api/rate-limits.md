@@ -9,7 +9,7 @@ Limits use fixed 60-second windows shared by every API process. The default is *
 | Caller | Counted per |
 | --- | --- |
 | API key | One counter for the key across questions and ratings |
-| Public endpoints | Visitor IP address and organization, with separate counters for questions and ratings |
+| Public endpoints | Visitor IP address and channel, with separate counters for questions and ratings |
 
 A request over the limit gets `429` and is not answered or saved. Wait for the next window, up to a minute, before retrying.
 

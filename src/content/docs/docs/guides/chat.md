@@ -3,7 +3,7 @@ title: Chat and citations
 description: Ask questions, check sources and inspect retrieval.
 ---
 
-**Chat** answers from your draft or from any release. Pick the target at the top of the conversation.
+**Chat** answers from your draft or from any version. Pick the target at the top of the conversation.
 
 ## How an answer is made
 

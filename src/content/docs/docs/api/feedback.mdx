@@ -8,7 +8,7 @@ import {Tabs, TabItem} from '@astrojs/starlight/components';
 POST /api/v1/responses/{exchange_id}/feedback
 ```
 
-Replace `exchange_id` with the `id` from an answer in your organization. Use a [bearer key](/docs/api/authentication/) and send JSON. The rating appears alongside the exchange in **Visitors**.
+Replace `exchange_id` with the `id` from an answer from the key's API channel. Use a [bearer key](/docs/api/authentication/) and send JSON. The rating appears alongside the exchange in **Conversations**.
 
 <Tabs syncKey="lang">
 <TabItem label="cURL">
@@ -63,6 +63,6 @@ Set `value` to `up` for helpful or `down` for unhelpful. A later rating replaces
 | Status | Meaning |
 | --- | --- |
 | `204` | Saved. There is no body to parse |
-| `404` | Unknown `exchange_id` for your organization, or the assistant is off |
+| `404` | Unknown `exchange_id` for this API channel, or the key's channel is off |
 | `409` | The answer is still being generated. Wait for completion before retrying |
 | `422` | `value` is missing or not `up` or `down` |

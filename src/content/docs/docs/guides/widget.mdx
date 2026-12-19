@@ -4,21 +4,21 @@ description: Add a chat button to your website.
 ---
 import {Steps} from '@astrojs/starlight/components';
 
-The widget adds a chat button to your site. It answers from the same live release as the hosted page and needs no
-API key.
+The widget adds a chat button to your site. It has its own version, instructions and on/off switch.
+Visitors need no API key.
 
 <Steps>
 
-1. [Publish a release and turn on the assistant](/docs/guides/publishing/).
+1. [Publish a version](/docs/guides/publishing/). Open **Channels → Add channel → Widget** and give it a name.
 
-2. Under **Assistant → Widget → Allowed websites**, add the exact origin of your site, such as
+2. Under **Allowed websites** on the widget page, add the exact origin of your site, such as
    `https://www.example.com`, and save. Use **Add website** for each further address, up to 20. Include the port
    for local addresses, such as `http://localhost:3000`. Leave out paths.
 
-3. Copy the embed code and paste it before the closing `</body>` tag.
+3. Turn on the widget. Copy the **Embed code** from the same page and paste it before the closing `</body>` tag.
 
    ```html
-   <script src="https://askbase.example.com/askbase-widget.js" data-assistant="YOUR_ORG_ID" defer></script>
+   <script src="https://askbase.example.com/askbase-widget.js" data-assistant="YOUR_WIDGET_ID" defer></script>
    ```
 
 4. Reload your site and send a test question.

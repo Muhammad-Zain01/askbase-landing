@@ -1,6 +1,6 @@
 ---
 title: Evaluations
-description: Check the draft or a release against questions with known answers.
+description: Check the draft or a version against questions with known answers.
 ---
 
 Keep a set of questions with known answers so you can check a change before you publish it.
@@ -16,7 +16,7 @@ You can grade evidence passages as partially or directly relevant. Those labels 
 
 ## Run an evaluation
 
-Choose the draft, to test your latest edits, or a release, to test a published version. Only approved questions
+Choose the draft, to test your latest edits, or a version, to test a published version. Only approved questions
 run. The same agent used by chat retrieves passages and answers each question. Follow progress in **Jobs**.
 The worker processes jobs for one organization in sequence, so indexing may wait for a run to finish.
 
@@ -58,4 +58,4 @@ Update your sources or settings and run the same questions again.
 ## Compare runs
 
 Two reports are comparable when they asked the same questions, searched the same scope and were graded the same
-way. What was tested may differ, such as draft against release, and AskBase lists the differences.
+way. What was tested may differ, such as draft against version, and AskBase lists the differences.
