@@ -1,40 +1,56 @@
 ---
 title: Quickstart
-description: Install AskBase and get your first cited answer.
+description: Run AskBase locally and check a cited answer using a sample document. Everything stays in Draft until you publish.
 ---
 import {Aside, Steps} from '@astrojs/starlight/components';
 
-You need **Git**, **Bash**, **Docker** with Compose, and an [OpenRouter](https://openrouter.ai) or
-[OpenAI](https://platform.openai.com) API key. Node and Python run inside Docker.
+Already have a workspace? [Skip to the sample document](#add-a-sample-document). If you need access, ask an admin to [add you to the team](/docs/guides/teams/#add-people).
 
-Already on a team that uses AskBase? Ask an administrator to [add you under Team](/docs/guides/teams/#add-people).
+## Start AskBase
+
+You'll need Git, Bash and Docker with Compose on macOS or Linux. Have an [OpenRouter](https://openrouter.ai) or [OpenAI](https://platform.openai.com) API key ready. The model provider may charge for indexing and chat. Use the sample file to try both without sharing private documents.
+
+```bash
+git clone https://github.com/Muhammad-Zain01/askbase.git
+cd askbase
+./setup.sh
+```
+
+<Aside type="caution" title="Keep the first setup private">
+The first person to finish setup becomes the owner. On a remote server, [use an SSH tunnel](/docs/installation/#use-it-on-a-vps) before opening the app.
+</Aside>
+
+Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a> once the services are ready. Enter your name, email and a password of at least 10 characters. Name your organization, select your provider and enter its key. Choose a chat model that supports tools, keep the indexing defaults and select **Set up AskBase**.
+
+## Add a sample document
 
 <Steps>
 
-1. Clone the repository and run the installer.
+1. <a href="/examples/returns.txt" download>Download returns.txt</a>. The sample contains this policy.
 
-   ```bash
-   git clone https://github.com/Muhammad-Zain01/askbase.git
-   cd askbase
-   ./setup.sh
-   ```
+   > Returns are accepted within 30 days of delivery. Bring your receipt or order confirmation when returning an item.
 
-2. Wait for the services to be ready. For a remote server, [open an SSH tunnel](/docs/installation/#use-it-on-a-vps) first.
-   Open `http://127.0.0.1:8000`. The setup wizard asks for your name, email and a password of at least
-   10 characters, then the organization name, model provider, key, chat model and indexing settings. Keep the indexing defaults for your first test.
+2. Open **Knowledge → Add source → Documents**. Choose `returns.txt`, then select **Continue → Add sources**.
 
-3. Open **Knowledge → Add source → Web pages**, paste a public URL, choose **Single page** and start indexing.
-
-4. When the job finishes in **Jobs**, open **Chat** and ask a question the page answers. For a pricing page,
-   try "What does the free plan include?"
-
-5. Open the citation to read the supporting passage, or select **Inspect retrieval** to see the other passages
-   that were found.
+3. Wait until the source says **Ready**. AskBase has split the text into searchable passages. If it stays pending, check [Jobs](/docs/troubleshooting/#my-source-isnt-ready).
 
 </Steps>
 
-<Aside type="caution" title="Keep it private until setup is done">
-The first person to complete the wizard becomes the owner.
-</Aside>
+## Check the answer
 
-Next, [run your first evaluation](/docs/guides/evaluations/) or [publish the assistant](/docs/guides/publishing/).
+In **Chat**, select **Draft** and ask this question.
+
+```text
+How long do I have to return an item?
+```
+
+Look for **30 days from delivery**. Open the citation and compare it with the sentence in `returns.txt`. The wording may vary. If the answer is missing or unsupported, [inspect the retrieved passages](/docs/guides/chat/#inspect-retrieval).
+
+Try a follow-up like **Can I return it without a receipt?** The policy also accepts an order confirmation. Then ask **Who pays for shipping?** The sample says nothing about shipping costs. A useful answer should acknowledge the gap.
+
+## Share when you're ready
+
+If you used a shared workspace, remove the sample from **Knowledge** before the next publish. Check what else the draft contains before making anything public.
+
+- [Add your own sources](/docs/guides/sources/) and [turn questions into repeatable tests](/docs/guides/evaluations/).
+- [Publish a version](/docs/guides/publishing/) when you're ready to share a hosted link, embed a widget or connect an app.

@@ -1,32 +1,28 @@
 ---
 title: Chat and citations
-description: Ask questions, check sources and inspect retrieval.
+description: Try a question, verify the evidence and diagnose an answer that missed the point.
 ---
 
-**Chat** answers from your draft or from any version. Pick the target at the top of the conversation.
+Pick a target at the top of **Chat**. **Draft** uses saved workspace changes. **Latest** follows the newest version. A named version stays fixed. Switching affects subsequent replies. Earlier messages keep their original answers.
 
 ## How an answer is made
 
-One agent handles every turn. It can reply to a greeting without searching, search your knowledge, and search
-again with different words before it answers. A turn allows four tool calls and five model calls within 60
-seconds.
+For a question about your documents, the assistant searches for related passages. This is called **retrieval**. It can search again with different words or use another enabled tool. A greeting may need no search at all. A turn allows four tool calls and five model calls within 60 seconds.
 
-A factual answer has to cite evidence the agent was given. If it cites something it was not given, AskBase
-abstains and does not show the answer. When the documents do not say, the assistant says so.
+An admin can turn off **Tools → Knowledge retrieval** for Draft chat without deleting the files. For published answers, check the [tools selected for that version](/docs/guides/publishing/#choose-the-tools-of-a-version).
 
 ## Check a citation
 
-Each citation opens the exact passage, with its file name and page number for PDFs or its address for web pages.
+Open the source under an answer and read the passage. “Source 1” matches the reference numbered 1 in that reply. A **chunk** is a section of the source text. PDFs can show a page number and website citations can include the original address.
+
+Check the details. For example, “30 days from delivery” and “30 days from purchase” can lead to different deadlines. A citation tells you where to look. You still need to check the claim.
 
 ## Inspect retrieval
 
-**Inspect retrieval** shows, for each search in the turn:
+Choose **Inspect retrieval** on an answer that used indexed passages. You can see the order of results, the passages sent to the model, those it cited and how long the search took. **Similarity** measures how closely a passage matches the query. It cannot tell you whether the final answer is correct.
 
-- the passages found, their rank and similarity score
-- which passages were sent to the model and which the answer cites
-- how long retrieval took
+- **The passage is missing.** Check the target, source status and [saved text](/docs/guides/sources/#manage-what-you-added).
+- **The passage is present but the answer is wrong.** Check the instructions and model. Turn the example into an [evaluation question](/docs/guides/evaluations/).
+- **Too much unrelated text comes back.** Under **Channels → Answer settings**, lower **Passages per search** (also called top K). Raising it can help with answers spread over several sections, but more text can slow replies and increase model costs. Test the same questions after changing it.
 
-If the right passage is missing, look at your sources or chunking. If it was sent and the answer is still wrong,
-look at the instructions or the model.
-
-Choose **Stop** to cancel a turn that is still running. Cancelled turns are not saved.
+Choose **Stop** to cancel a running reply. If the turn could have made a change in an external service, verify that service before repeating the request.

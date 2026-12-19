@@ -1,7 +1,82 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
+import {Icon} from '@astrojs/starlight/components';
 
-const {description} = Astro.locals.starlightRoute.entry.data;
+const {entry, sidebar} = Astro.locals.starlightRoute;
+const group = sidebar.find(item => item.type === 'group' && item.entries.some(link => link.type === 'link' && link.isCurrent));
 ---
+{group && entry.id !== 'docs' && (
+  <div class="article-tools" data-pagefind-ignore>
+    <nav aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><Icon name="right-caret" />{group.label}
+    </nav>
+    <button type="button" hidden data-copy-link><Icon name="link" /><span aria-live="polite">Copy link</span></button>
+    <label hidden data-manual-link>
+      Copy this page address
+      <input readonly type="url" />
+    </label>
+  </div>
+)}
 <Default><slot /></Default>
-{description && <p class="page-lede">{description}</p>}
+{entry.data.description && <p class="page-lede">{entry.data.description}</p>}
+
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+  if (copy) {
+    copy.hidden = false;
+    const label = copy.querySelector('span')!;
+    const manual = document.querySelector<HTMLLabelElement>('[data-manual-link]')!;
+    const address = manual.querySelector('input')!;
+    let reset: number;
+    copy.addEventListener('click', async () => {
+      const url = location.origin + location.pathname;
+      try {
+        await navigator.clipboard.writeText(url);
+        manual.hidden = true;
+        label.textContent = 'Copied';
+      } catch {
+        manual.hidden = false;
+        address.value = url;
+        address.focus();
+        address.select();
+      }
+      clearTimeout(reset);
+      reset = window.setTimeout(() => { label.textContent = 'Copy link'; }, 2200);
+    });
+  }
+</script>
+
+<style>
+  .article-tools, nav, button:not([hidden]) { display: flex; align-items: center; gap: .375rem; }
+  .article-tools {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    color: var(--sl-color-gray-3);
+    font-size: .8125rem;
+    font-weight: 500;
+  }
+  a { color: var(--sl-color-text-accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button {
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    font-size: .75rem;
+    border: 1px solid var(--docs-rule);
+    border-radius: .5rem;
+    background: var(--sl-color-black);
+    padding: .375rem .625rem;
+  }
+  label { width: 100%; }
+  input {
+    width: 100%;
+    font: inherit;
+    background: var(--docs-tint);
+    color: var(--sl-color-white);
+    padding: .5rem;
+    border: 1px solid var(--docs-rule);
+    border-radius: .5rem;
+  }
+  button:hover { background: var(--docs-tint); color: var(--sl-color-white); }
+</style>

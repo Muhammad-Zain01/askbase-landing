@@ -19,7 +19,7 @@ npm run dev
 | --- | --- |
 | `npm run dev` | Dev server at `http://localhost:4321` |
 | `npm run check` | Type-check |
-| `npm test` | Check API examples and authentication boundaries |
+| `npm test` | Check API examples and documentation paths |
 | `npm run build` | Static site in `dist/` |
 | `npm run preview` | Serve the build |
 
@@ -29,6 +29,8 @@ Set `SITE_URL` when building for production to get canonical URLs and a sitemap:
 SITE_URL=https://your-domain.example npm run build
 ```
 
+Full-text search uses the local Pagefind index generated during the build. Run `npm run build` and then `npm run preview` to test it under `/docs/`. The development server shows a placeholder.
+
 ## Where things are
 
 | Path | Content |
@@ -36,7 +38,7 @@ SITE_URL=https://your-domain.example npm run build
 | `src/pages/index.astro` | Landing page, assembled from `src/components/landing/` |
 | `src/content/docs/docs/` | Documentation pages, served under `/docs/` |
 | `astro.config.mjs` | Docs sidebar |
-| `src/components/Docs*.astro`, `src/styles/docs.css` | Docs sidebar filter, page title, footer and theme |
+| `src/components/Docs*.astro`, `src/styles/docs.css` | Documentation home, header, article controls, footer and theme |
 | `src/assets/screenshots/` | Copied from the app repository; refresh them when the UI changes |
 
 The documentation describes behaviour of the AskBase app. Update it when the app changes.

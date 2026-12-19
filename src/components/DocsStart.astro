@@ -1,0 +1,98 @@
+---
+import {Icon} from '@astrojs/starlight/components';
+
+const guides = [
+  {icon: 'add-document', title: 'Add knowledge', href: '/docs/guides/sources/', text: 'Upload files or import pages from a website.'},
+  {icon: 'approve-check-circle', title: 'Check answer quality', href: '/docs/guides/evaluations/', text: 'Test questions against answers you trust.'},
+  {icon: 'puzzle', title: 'Connect tools', href: '/docs/guides/remote-tools/', text: 'Look up live data with MCP or a custom API.'},
+  {icon: 'comment', title: 'Embed a chat widget', href: '/docs/guides/widget/', text: 'Style the chat button and choose where it appears.'},
+  {icon: 'code-branch', title: 'Use the API', href: '/docs/api/overview/', text: 'Send questions and collect feedback from your app.'},
+  {icon: 'server', title: 'Self-host AskBase', href: '/docs/installation/', text: 'Install, update and back up your own server.'},
+] as const;
+---
+<div class="not-content docs-start">
+  <section class="intro">
+    <div>
+      <h2>Get your first cited answer</h2>
+      <p>Use a sample return policy to try AskBase in private. Ask a question, then check the exact passage behind the answer.</p>
+      <a class="start" href="/docs/quickstart/">Open quickstart <Icon name="right-arrow" size="1.1rem" /></a>
+    </div>
+    <div class="example" aria-label="Example conversation" role="group">
+      <p>How long do I have to return an item?</p>
+      <div class="reply">
+        <img src="/favicon.svg" alt="AskBase" width="22" height="22" />
+        <div>You have 30 days from delivery.<span><Icon name="document" />returns.txt</span></div>
+      </div>
+    </div>
+  </section>
+  <h2>Explore the guides</h2>
+  <div class="guides">
+    {guides.map(({title, href, icon, text}) => (
+      <a href={href}>
+        <div class="icons"><Icon name={icon} size="1.25rem" /><Icon name="right-arrow" size="1rem" /></div>
+        <strong>{title}</strong>
+        <p>{text}</p>
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  .docs-start { container-type: inline-size; }
+  h2 { font-size: 1.25rem; letter-spacing: -.025em; line-height: 1.3; font-weight: 600; color: var(--sl-color-white); }
+  .intro, .guides { display: grid; }
+  .intro {
+    gap: 1.75rem;
+    align-items: center;
+    padding: clamp(1.25rem, 4cqi, 2rem);
+    background: color-mix(in srgb, var(--docs-active) 56%, var(--sl-color-black));
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 17%, var(--docs-rule));
+    border-radius: 1rem;
+  }
+  .intro h2 { font-size: 1.375rem; }
+  .intro h2 + p { margin-block: .625rem 1.25rem; color: var(--sl-color-gray-2); font-size: .9375rem; }
+  a { text-decoration: none; }
+  .start {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .6rem 1rem;
+    background: var(--sl-color-text-accent);
+    color: var(--sl-color-black);
+    font-size: .875rem;
+    font-weight: 600;
+    border-radius: .55rem;
+  }
+  .start:hover { background: var(--sl-color-accent-high); }
+  .example { font-size: .875rem; font-weight: 450; color: var(--sl-color-white); }
+  .example p, .reply {
+    width: fit-content;
+    padding: .75rem 1rem;
+    border: 1px solid var(--docs-rule);
+    background: var(--sl-color-black);
+    border-radius: .875rem;
+  }
+  .example p { margin-left: auto; border-bottom-right-radius: .25rem; }
+  .reply { display: flex; align-items: flex-start; gap: .625rem; margin-top: .75rem; border-bottom-left-radius: .25rem; }
+  .reply span { display: flex; align-items: center; gap: .25rem; margin-top: .25rem; font-size: .75rem; color: var(--sl-color-gray-3); }
+  .intro + h2 { margin-block: 2rem 1rem; }
+  .guides { gap: .875rem; }
+  .guides a {
+    border: 1px solid var(--docs-rule);
+    border-radius: .875rem;
+    padding: 1.2rem;
+    color: var(--sl-color-white);
+  }
+  .guides a:hover, .guides a:focus-visible { background: var(--docs-tint); border-color: var(--sl-color-text-accent); }
+  .icons { display: flex; align-items: center; justify-content: space-between; margin-bottom: .9rem; color: var(--sl-color-text-accent); }
+  .guides a:not(:hover,:focus-visible) .icons :global(svg:last-child) { color: var(--sl-color-gray-3); }
+  strong { font-size: 1rem; letter-spacing: -.015em; font-weight: 600; }
+  .guides p { margin-top: .25rem; color: var(--sl-color-gray-3); font-size: .875rem; line-height: 1.5; }
+  @container (min-width: 32rem) {
+    .guides { grid-template-columns: repeat(2, 1fr); }
+  }
+  @container (min-width: 43rem) {
+    .intro { grid-template-columns: 1.1fr 1fr; }
+    .guides { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

@@ -9,16 +9,14 @@ never call them. Choose a model that supports tool calls and JSON output under *
 
 ## Connect a provider
 
-Owners and admins do this under **Settings → Integrations**.
+Open **Tools → Add tool → Web search** as an owner or admin. **Settings → Integrations → Connect** opens the same setup. If you only need to import a public page, try the [built-in reader](/docs/guides/sources/#import-web-pages) first.
 
-1. Choose Firecrawl or Context.dev and enter the API key.
+1. Choose Firecrawl or Context.dev. Both support search and reading. Choose the service your team uses, or compare research limits below. Copy a key from the [Firecrawl account](https://www.firecrawl.dev/app/api-keys) or [Context.dev dashboard](https://www.context.dev/dashboard) and enter it in the connection settings.
 2. Optionally turn on **Allowed websites** and add up to 20 exact HTTPS origins, such as
    `https://docs.example.org`. Use **Add website** for each origin. Leave out paths, queries and wildcards.
    Switching the restriction off keeps the list and allows any public HTTPS site.
-3. Save and test a public page. A successful **Page reading** test verifies the connection.
-4. Open **Tools → Add tool → Web search**, or **Settings → Integrations** and choose **Connect** or **Manage**.
-   Both open the Web search page. Test a page and choose **Continue to capabilities**.
-5. Select the provider, review its switches and limits and choose **Add web search**. New tools start with
+3. Save and test a public page on an allowed website. A successful **Page reading** test verifies the connection. Choose **Continue to capabilities**.
+4. Select the provider, review its switches and limits and choose **Add web search**. New tools start with
    general search, news search and page reading selected.
 
 Use **Test capability** to check other operations. These checks leave activation unchanged.

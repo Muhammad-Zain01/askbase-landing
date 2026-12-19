@@ -36,5 +36,4 @@ Error text never includes your documents, prompts, keys or the provider's own me
 
 ## What to retry
 
-Retry `429`, `502` and `503` with exponential backoff. `401`, `404` and `422` fail the same way until something
-changes. A retried question counts as a new one.
+For `429`, wait for the next [rate limit window](/docs/api/rate-limits/). Resolve the cause of `401`, `404` or `422` before trying again. For a timeout, `502` or `503`, [check the saved result](/docs/troubleshooting/#the-model-provider-request-failed) and the connected service before sending a question again. A retry counts as a new question and can repeat a write.

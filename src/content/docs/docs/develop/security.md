@@ -28,4 +28,4 @@ Sign-ins are rate limited and recorded.
 
 Put HTTPS in front of a published installation and set `ASKBASE_PUBLIC_URL`. Protect `data/`, `.env` and backups.
 Anyone with a hosted link can ask questions, so only add content you are willing to share to a version a
-channel serves. A version with a write operation lets anyone who reaches that channel make the change.
+channel serves. A published Custom API write can change data for anyone reaching the channel. Supabase tools require separate audience review and explicit write confirmation.

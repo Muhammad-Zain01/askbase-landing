@@ -1,0 +1,62 @@
+---
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import Search from '@astrojs/starlight/components/Search.astro';
+
+const sections = [
+  {label: 'Guides', href: '/docs/'},
+  {label: 'API reference', href: '/docs/api/overview/', prefix: '/docs/api/'},
+  {label: 'Develop', href: '/docs/develop/architecture/', prefix: '/docs/develop/'},
+];
+const active = sections.find(({prefix}) => prefix && Astro.url.pathname.startsWith(prefix)) ?? sections[0];
+---
+<div class="docs-bar">
+  <SiteTitle />
+  <nav aria-label="Documentation sections" class="print:hidden">
+    {sections.map(section => (
+      <a href={section.href} aria-current={section === active ? 'location' : undefined}>{section.label}</a>
+    ))}
+  </nav>
+  <div class="search print:hidden"><Search /></div>
+  <div class="utilities sl-hidden md:sl-flex print:hidden"><SocialIcons /><ThemeSelect /></div>
+</div>
+
+<script>
+  // Keep the previous sidebar shortcut alongside Pagefind's Ctrl/Cmd+K.
+  document.addEventListener('keydown', event => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+    if (document.querySelector('dialog[open]') || (event.target instanceof Element &&
+        event.target.closest('input, textarea, select, [contenteditable]'))) return;
+    event.preventDefault();
+    document.querySelector<HTMLButtonElement>('site-search [data-open-modal]')?.click();
+  });
+</script>
+
+<style>
+  .docs-bar, nav, .utilities { align-items: center; }
+  .docs-bar { display: flex; height: 100%; gap: 1.5rem; }
+  .utilities { gap: 1.25rem; }
+  .utilities :global(a) { color: var(--sl-color-white); font-size: 1.25rem; }
+  .search { margin-inline-start: auto; }
+  nav { display: none; gap: 1.65rem; }
+  nav a {
+    display: grid;
+    align-items: center;
+    height: var(--sl-nav-height);
+    text-decoration: none;
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--sl-color-gray-2);
+    border-block-end: 2px solid transparent;
+  }
+  nav a:hover, nav a[aria-current] { color: var(--sl-color-text-accent); }
+  nav a[aria-current] { border-color: currentColor; }
+  @media (min-width: 50rem) {
+    .search { flex: 1; max-width: 22rem; min-width: 9rem; }
+  }
+  @media (min-width: 60rem) {
+    nav { display: flex; }
+    .docs-bar :global(.site-title) { min-width: calc(var(--sl-sidebar-width) - var(--sl-nav-pad-x)); }
+  }
+</style>

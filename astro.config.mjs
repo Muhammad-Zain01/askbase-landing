@@ -12,12 +12,11 @@ export default defineConfig({
       logo: {src: './src/assets/mark.svg'},
       favicon: '/favicon.svg',
       head: [{tag: 'meta', attrs: {name: 'author', content: 'Muhammad Zain'}}],
-      // Search is the page filter in the sidebar, so the full-text search window is off.
-      pagefind: false,
+      pagefind: true,
       components: {
         Footer: './src/components/DocsFooter.astro',
         PageTitle: './src/components/DocsPageTitle.astro',
-        Sidebar: './src/components/DocsSidebar.astro',
+        Header: './src/components/DocsHeader.astro',
       },
       expressiveCode: {
         defaultProps: {frame: 'code'},
@@ -35,36 +34,41 @@ export default defineConfig({
       sidebar: [
         {
           label: 'Get started',
-          items: ['docs', 'docs/quickstart', 'docs/installation', 'docs/configuration'],
+          items: [{slug: 'docs', label: 'Overview'}, 'docs/quickstart', 'docs/installation', 'docs/configuration', 'docs/troubleshooting'],
         },
         {
-          label: 'Use AskBase',
-          items: [
-            'docs/guides/sources',
-            'docs/guides/chat',
-            'docs/guides/web-tools',
-            'docs/guides/remote-tools',
-            'docs/guides/evaluations',
-            'docs/guides/publishing',
-            'docs/guides/widget',
-            'docs/guides/visitors',
-            'docs/guides/teams',
-          ],
+          label: 'Build your assistant',
+          items: ['docs/guides/sources', 'docs/guides/chat', 'docs/guides/evaluations', 'docs/guides/publishing'],
         },
         {
-          label: 'HTTP API',
+          label: 'Channels',
+          items: ['docs/guides/web-chat', 'docs/guides/widget', 'docs/guides/messaging', 'docs/guides/visitors'],
+        },
+        {
+          label: 'Tools & integrations',
+          items: ['docs/guides/web-tools', 'docs/guides/remote-tools', 'docs/guides/supabase'],
+        },
+        {
+          label: 'Workspace',
+          items: ['docs/guides/dashboard', 'docs/guides/teams'],
+        },
+        {
+          label: 'API reference',
+          collapsed: true,
           items: [
             'docs/api/overview',
             'docs/api/authentication',
             'docs/api/responses',
             'docs/api/feedback',
             'docs/api/public',
+            'docs/api/openai',
             'docs/api/errors',
             'docs/api/rate-limits',
           ],
         },
         {
           label: 'Develop',
+          collapsed: true,
           items: [
             'docs/develop/architecture',
             'docs/develop/local-development',

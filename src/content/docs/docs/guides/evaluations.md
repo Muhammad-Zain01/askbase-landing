@@ -3,13 +3,18 @@ title: Evaluations
 description: Check the draft or a version against questions with known answers.
 ---
 
-Keep a set of questions with known answers so you can check a change before you publish it.
+Start with two questions about the [sample return policy](/docs/quickstart/#add-a-sample-document). Check both a fact and a gap.
+
+- **How long can I wait to return an item?** Expect 30 days from delivery.
+- **Who pays return shipping?** Expect the assistant to say the policy doesn't specify this.
+
+Evaluations test indexed knowledge only. Test live tools and channel-specific instructions separately.
 
 ## Prepare questions
 
 In **Evaluations → Questions**, choose an indexed document. Write a question and reference answer,
 or generate suggestions from the document's passages. Generated questions are checked against the passages they came from, with quotes verified word for word,
-and wait for your approval. A batch can return fewer questions than you asked for.
+and wait for your approval. Start with a small batch and check the provider pricing before generating. The number requested is an upper limit. A short source may yield fewer useful questions.
 
 Compare each suggested answer with the source, edit it if needed and approve the questions you want to run.
 You can grade evidence passages as partially or directly relevant. Those labels drive the ranking metrics.

@@ -4,8 +4,7 @@ description: Review conversations and feedback, and turn questions into tests.
 ---
 
 Every answer from the hosted page, widget, API, Slack and Gmail is saved with its question, channel, status,
-version, sources and feedback. Nothing about who asked is stored, except a Slack member id or email address,
-which AskBase never shows and deletes with the history.
+version, sources and feedback. Slack and Gmail can also retain a sender identifier. Treat transcripts as private since visitors may include personal information in their messages.
 
 ## Review
 
@@ -21,13 +20,14 @@ A follow-up can continue a conversation only on the same channel.
 
 ## Unanswered questions
 
-Answers with status `no_answer` are flagged. They usually point at a gap in your sources.
+**Answered** means the assistant returned an answer. It can still be wrong. **Conversational** covers replies like greetings. **Unanswered** (`no_answer`) flags questions the assistant declined to answer. Review **Not helpful** ratings too, even if [Dashboard](/docs/guides/dashboard/) shows zero unanswered questions.
 
 ## Turn a question into a test
 
-In a completed exchange, open the three-dot menu and choose **Use as a test**. Pick the document, edit the
-question and write the reference answer yourself. It is added as a pending evaluation question, and the visitor's
-answer is never copied in as the reference.
+1. Choose **Use as a test** on a completed exchange. Check the question for any private details.
+2. Select a ready **Document**. Check any suggested source yourself.
+3. For **Expected result**, choose **The documents answer it** or **The documents do not answer it**. For the second option, describe how the assistant should acknowledge the missing information.
+4. Write the **Reference answer** in your own words. Select **Add to evaluation questions**, then [review and approve the question](/docs/guides/evaluations/#prepare-questions).
 
 ## Retention
 

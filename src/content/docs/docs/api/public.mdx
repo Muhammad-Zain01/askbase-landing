@@ -54,7 +54,7 @@ data = response.json()
 </TabItem>
 </Tabs>
 
-The response gives the public title or organization name and whether answers include citations. Widgets also return `welcome` and `autofocus`.
+The response includes the public title or organization name and whether answers show citations. Both channels can return `welcome` and `appearance`. Widgets also support `autofocus`. A minimal response looks like this.
 
 ```json
 {"name": "Example Inc.", "show_sources": true}
@@ -232,6 +232,10 @@ response.raise_for_status()
 
 </TabItem>
 </Tabs>
+
+## Widget button settings
+
+The embed script loads `GET /api/v1/public/widgets/{channel_id}/launcher` before opening chat. It can return preset values for color, icon, shape and side. An empty object uses the default button. Check the widget channel itself to see whether it can answer. The button can appear even when the channel is off.
 
 ## Presence
 

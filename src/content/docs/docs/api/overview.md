@@ -5,7 +5,13 @@ description: Ask your published assistant from your own server.
 
 The API runs on your own installation. These pages use `https://askbase.example.com` as a placeholder. Replace it with your server address.
 
-[Create an API key](/docs/api/authentication/) and [send your first question](/docs/api/responses/). Public chat uses [server-sent events](/docs/api/public/#ask-a-question).
+## Choose an interface
+
+- **Your own backend** — [Create an API key](/docs/api/authentication/) and [send a question](/docs/api/responses/) for one JSON answer.
+- **Existing OpenAI client** — Use [Chat Completions or Responses](/docs/api/openai/) with the `/v1` base path and `askbase` model.
+- **Browser** — [Embed the widget](/docs/guides/widget/) or use [public chat events](/docs/api/public/#ask-a-question). Keep API keys on your server.
+
+## Native endpoints
 
 ```text
 https://askbase.example.com/api/v1

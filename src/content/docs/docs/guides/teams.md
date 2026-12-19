@@ -25,5 +25,5 @@ email alone and keeps its credentials. There is no public sign-up after the firs
 
 ## Accounts
 
-**My account** shows your details, lets you change your password and lists recent sign-ins. Changing the password
+**My account** shows your details, lets you change your password and lists recent sign-ins. Find it at the bottom of the sidebar or mobile navigation drawer. Changing the password
 signs out your other browsers.

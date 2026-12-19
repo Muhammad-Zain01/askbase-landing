@@ -1,34 +1,46 @@
 ---
 title: Website widget
-description: Add a chat button to your website.
+description: Embed a chat button on your site and customize how it opens. The widget works independently of hosted Web chat.
 ---
-import {Steps} from '@astrojs/starlight/components';
+import {Aside, Steps} from '@astrojs/starlight/components';
 
-The widget adds a chat button to your site. It has its own version, instructions and on/off switch.
-Visitors need no API key.
+You need an owner or admin in AskBase and access to your website's HTML. Visitors must be able to reach your [AskBase server](/docs/configuration/#hosting-behind-https).
+
+## Set up the widget
 
 <Steps>
 
-1. [Publish a version](/docs/guides/publishing/). Open **Channels → Add channel → Widget** and give it a name.
+1. Open **Channels → Add channel → Widget** and give it a name. Under **Version**, choose which [published version](/docs/guides/publishing/) visitors should use.
 
-2. Under **Allowed websites** on the widget page, add the exact origin of your site, such as
-   `https://www.example.com`, and save. Use **Add website** for each further address, up to 20. Include the port
-   for local addresses, such as `http://localhost:3000`. Leave out paths.
+2. Under **Allowed websites**, enter your website's exact origin, such as `https://shop.example.com`. Use **Add website** for more sites, up to 20. For local testing, include the port, for example `http://localhost:3000`. Leave out paths and wildcards. Choose **Save changes**.
 
-3. Turn on the widget. Copy the **Embed code** from the same page and paste it before the closing `</body>` tag.
+3. Under **Appearance**, [set the title, greeting, icon and header links](/docs/guides/web-chat/#customize-the-appearance). Select a bottom corner and button shape. Turn off **Focus the question box on first open** if you want to avoid opening the phone keyboard immediately.
 
-   ```html
-   <script src="https://askbase.example.com/askbase-widget.js" data-assistant="YOUR_WIDGET_ID" defer></script>
-   ```
-
-4. Reload your site and send a test question.
+4. Choose **Preview**. Close and reopen the button to check the layout. Choose **Back to editing → Save changes**. Save any widget-specific **Instructions** separately.
 
 </Steps>
 
-Visitors must be able to reach your AskBase address, so a loopback installation only works for local testing.
+<Aside type="caution" title="Treat the widget as public">
+An empty website list allows embedding only on the AskBase site. The list controls which sites can frame the widget. Anyone who knows the widget ID can still call its public endpoints. Review the content and tool permissions before enabling it.
+</Aside>
+
+## Install the embed code
+
+Open AskBase at its public address and copy **Install widget → Embed code**. Paste it once before the closing `</body>` tag on your site. Your snippet includes your own server and widget ID.
+
+```html
+<script src="https://askbase.example.com/askbase-widget.js" data-assistant="YOUR_WIDGET_ID" defer></script>
+```
+
+Turn on the widget, reload your website and ask a question you tested in Draft. Check a phone-size screen too. You can change the appearance later without copying the snippet again.
 
 ## If the widget does not open
 
-Compare your site's scheme, host and port with the saved origin. `example.com` and `www.example.com` are
-separate origins and need separate entries. If your site sends a Content Security Policy, allow the AskBase
-origin in `script-src` and `frame-src`.
+- **No button.** Check the script URL, confirm the site allows scripts from your AskBase origin in `script-src`, and reload.
+- **Button opens an empty frame.** Compare the site's scheme, host and port with the saved origin. Add `www.example.com` and `example.com` separately with their schemes if you use both. Check that the site's `frame-src` permits your AskBase origin.
+- **Button uses default styling.** Check whether `connect-src` permits your AskBase origin. If the browser blocks loading button settings, chat can still work inside the frame.
+- **Chat is unavailable.** Check this widget's switch and version. A hosted page ID from a new Web chat won't work here.
+
+## Existing embed codes
+
+When upgrading from combined Web chat on the version-based schema, your old snippet continues to use a separate channel named after the original with “· Widget” appended. It starts with the original settings. Manage it independently under **Channels**. To stop both the link and the embed, switch off both channels.
