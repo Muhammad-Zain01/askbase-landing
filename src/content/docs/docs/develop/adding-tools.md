@@ -4,7 +4,7 @@ description: How authenticated draft chat loads additional tool groups.
 ---
 
 Knowledge search starts on. Owners and admins can pause it for Draft chat. Python tool groups load **only in authenticated workspace Draft
-chat**, never for visitors, versions or evaluations. A version freezes web capabilities and reviewed remote
+chat**, never for visitors, versions or evaluations. A version freezes web capabilities and reviewed Custom API
 operations instead, and every turn binds from one tool policy.
 
 ## The pieces
@@ -34,7 +34,7 @@ operations. Choose stable operation IDs and reserve `knowledge` and `web` for th
 the backend and turn on the operation in **Tools** for each organization. The test adapter in
 `backend/tests/tool_adapters.py` shows how to register an operation.
 
-For connections that require no code, see [MCP and custom APIs](/docs/guides/remote-tools/).
+For connections that require no code, see [Custom APIs](/docs/guides/remote-tools/).
 
 ## Rules the registry enforces
 

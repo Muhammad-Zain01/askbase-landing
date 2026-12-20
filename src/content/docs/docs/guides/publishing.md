@@ -16,11 +16,11 @@ Owners and admins can publish. Adding sources and editing answer settings change
 
 ## Choose the tools of a version
 
-Under **Tools for published answers**, Knowledge starts selected. Web search capabilities and reviewed remote operations require an explicit choice. Set the web call limit if you choose any web tools.
+Under **Tools for published answers**, Knowledge starts selected. Web search capabilities and Custom API operations require an explicit choice. Set the web call limit if you choose any web tools.
 
-Check the destination and method for each operation. A [Custom API](/docs/guides/remote-tools/) write can change real data for anyone who can access that channel. [Supabase](/docs/guides/supabase/) has separate audience and confirmation requirements.
+Check the destination and method for each operation. A [Custom API](/docs/guides/remote-tools/) write can change real data for anyone who can access that channel.
 
-The version keeps the definitions you selected. Draft switches affect Draft chat. A removed connection or a changed definition can prevent a published operation from running. Review changed tools and publish a new version. Evaluations use indexed knowledge only.
+The version keeps the definitions you selected. Draft switches affect Draft chat. Removing a connection stops published versions from using its operations. Evaluations use indexed knowledge only.
 
 ## Save a version as a new version
 
