@@ -46,7 +46,7 @@ export default defineConfig({
         },
         {
           label: 'Tools & integrations',
-          items: ['docs/guides/web-tools', 'docs/guides/remote-tools'],
+          items: ['docs/guides/web-tools', 'docs/guides/twenty', 'docs/guides/remote-tools'],
         },
         {
           label: 'Workspace',
