@@ -26,10 +26,10 @@ const chapters = [
   },
   {
     id: 'tools',
-    label: 'Custom tools',
+    label: 'Tools',
     title: 'Give the agent your own tools',
-    body: 'Try tools in Draft chat. Choose web and Custom API operations for each version. Python tools stay in Draft.',
-    link: {href: '/docs/develop/adding-tools/', label: 'Adding a tool'},
+    body: 'Search the web, use your Twenty CRM or call your own APIs, and choose what each version may use. Python tools stay in Draft chat.',
+    link: {href: '/docs/guides/remote-tools/', label: 'Connecting tools'},
   },
   {
     id: 'evaluations',
@@ -49,14 +49,14 @@ const chapters = [
     id: 'share',
     label: 'Share',
     title: 'Put it where people ask',
-    body: 'Offer Web chat, Widget, API, Slack or Gmail. Each channel can follow the latest version or stay pinned to one you choose.',
+    body: 'Offer Web chat, a widget, an API, Slack, Gmail, Telegram or phone calls through Vapi. Each channel can follow the latest version or stay pinned to one you choose.',
     link: {href: '/docs/guides/widget/', label: 'Set up the widget'},
   },
   {
     id: 'visitors',
     label: 'Visitor history',
     title: 'Turn real questions into tests',
-    body: 'Read every visitor answer with its rating, then promote a question into an evaluation.',
+    body: 'Read every visitor answer with its rating and the tools it used, then promote a question into an evaluation.',
     link: {href: '/docs/guides/visitors/', label: 'Visitor history'},
   },
 ];
@@ -141,7 +141,7 @@ const compare = [
   ['Context recall', '0.91', '0.84'],
   ['Recall@5', '0.86', '0.80'],
 ];
-const webTools = ['Search', 'News', 'Read page', 'Map site', 'Crawl', 'Research'];
+const webTools = ['Search', 'News', 'Read page', 'Map site', 'Crawl', 'Research', 'Company lookup'];
 const rail = [
   {number: 3, name: 'New refund policy', fresh: true},
   {number: 2, name: 'Support policies'},
@@ -204,7 +204,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                         <pre aria-label="A tool defined as an Operation in Python">{code.map((line) => <span class="ln" set:html={highlight(line) || ' '} />)}</pre>
                       </div>
                       <ol class="trace" aria-label="How the agent uses the tool">
-                        <li data-step><span class="who">Visitor asks</span>Where is order 4821?</li>
+                        <li data-step><span class="who">You ask in Draft chat</span>Where is order 4821?</li>
                         <li data-step>
                           <span class="who">Agent calls</span>
                           <code><b>look_up_order</b>(number=<em>4821</em>)</code>
@@ -1673,6 +1673,10 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
 
   /* Small screens: drawn scenes grow taller so their contents stay readable. */
   @media (max-width: 40rem) {
+    /* Cards wait beside the frame before they slide in, which would widen the page. */
+    .showcase {
+      overflow-x: clip;
+    }
     .board {
       grid-template-columns: 1fr;
       aspect-ratio: auto;

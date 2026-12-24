@@ -1,9 +1,9 @@
 ---
 const faqs = [
   ['Is AskBase a hosted service?', 'No. You install it on your own machine or server and run it yourself. The source is available under the MIT License.'],
-  ['What does it cost?', 'The software is free. Your model provider charges for the calls you make, and the optional web tools use credits from Firecrawl or Context.dev.'],
-  ['Does my content leave my server?', 'Storage and search happen on your server. To create embeddings, write answers and score evaluations, AskBase sends the relevant text to the model provider you configure.'],
-  ['Which files can I add?', 'Text-based PDF, Markdown and plain text files up to 2 MiB, and public web pages that render their content on the server. Scanned pages yield little searchable text.'],
+  ['What does it cost?', 'The software is free. Your model provider charges for the calls you make, and optional services such as Firecrawl, Context.dev, Monid and Vapi bill you for what you use.'],
+  ['Does my content leave my server?', 'Storage and search happen on your server. To create embeddings, write answers and score evaluations, AskBase sends the relevant text to the model provider you configure. Tools and channels you connect receive what they need to work, and Langfuse gets message text only if you turn that on.'],
+  ['Which files can I add?', 'Text-based PDF, Word (.docx), Markdown and plain text files up to 2 MiB, and public web pages that render their content on the server. Scanned pages yield little searchable text.'],
   ['What happens when the documents do not cover a question?', 'The assistant says it could not find the answer. The reply is marked no_answer, so you can find these questions in visitor history and fill the gap.'],
   ['Can I run several assistants?', 'Each organization has one assistant. Create another organization for a separate body of knowledge.'],
 ];
