@@ -19,11 +19,15 @@ Models, keys, chunking and assistant behaviour are set per organization inside t
 | `VISITOR_RATE_LIMIT` | `20` | Questions per minute for one visitor or one API key |
 | `WEB_RATE_LIMIT` | `20` | Web tool attempts per minute for one organization |
 | `CHAT_CONCURRENCY` | `16` | Simultaneous browser chat turns. Extra turns get a busy reply. |
+| `VOICE_CONCURRENCY` | `16` | Simultaneous [phone call](/docs/guides/voice/) turns. One channel uses at most half |
 | `WORKER_CONCURRENCY` | `4` | Background threads. Jobs within one organization run one at a time. |
 | `HISTORY_RETENTION_DAYS` | `90` | Initial visitor history retention for new organizations |
 | `SESSION_DAYS` | `14` | How long a browser stays signed in |
 | `LOGIN_RATE_LIMIT` | `10` | Sign-in attempts per address and per email in 15 minutes |
 | `SIGN_IN_AUDIT_DAYS` | `90` | How long sign-in records are kept |
+| `ASKBASE_UPDATE_CHECK` | `on` | Asks GitHub about once a day whether a newer release exists and tells owners and admins. `off` never asks |
+| `ASKBASE_LOCAL_SERVICES` | empty | Local development only: services on this computer that a Custom API or Twenty may call, separated by commas, for example `http://localhost:3001` |
+| `ASKBASE_LANGFUSE_ORIGINS` | empty | Self-hosted [Langfuse](/docs/guides/observability/) servers that use HTTP, another port or a private address, separated by commas, for example `http://langfuse:3000` |
 
 `QDRANT_URL` and `REDIS_URL` in `.env` are for local development. Docker services use the internal Compose
 network.

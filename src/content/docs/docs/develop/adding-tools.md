@@ -39,7 +39,7 @@ For connections that require no code, see [Custom APIs](/docs/guides/remote-tool
 ## Rules the registry enforces
 
 - A whole parallel batch is validated before any handler runs.
-- Each call counts against the turn's four tool calls and its own budgets.
+- Each call counts against the turn's four tool calls and its own budgets. A group can raise the total with `max_calls`.
 - `tool` evidence needs a stable `point_id`.
 - Provider error text is never passed to the model.
 

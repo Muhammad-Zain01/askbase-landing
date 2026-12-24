@@ -3,7 +3,8 @@ title: Authentication
 description: API keys for the response endpoints.
 ---
 
-A key belongs to one API channel. It answers only through that channel: its switch, version and instructions.
+A key belongs to one channel, either API or [Vapi](/docs/guides/voice/). It answers only through that channel: its switch, version and instructions.
+The endpoints in this reference take the key of an API channel.
 
 ## Create a key
 
@@ -21,6 +22,8 @@ AskBase shows the full key only when you create it. If you lose it, revoke it an
 Authorization: Bearer ab_xxxxxxxxxxxxxxxxxxxx
 ```
 
+See every key, its channel and its last use under **Settings → API keys**.
+
 Keep the key on your server, for example in `ASKBASE_API_KEY`. Never put it in browser or mobile code; use the
 [widget](/docs/guides/widget/) there.
 
@@ -36,4 +39,5 @@ characters.
 | --- | --- |
 | `401` Send your API key as: … | The header is missing or is not a bearer token |
 | `401` The API key is not valid. | The key is wrong, truncated or revoked |
+| `403` This key belongs to a different kind of channel. | A Vapi key was sent to an API endpoint, or the reverse |
 | `404` This assistant is not available. | The key's channel is off or has no version |

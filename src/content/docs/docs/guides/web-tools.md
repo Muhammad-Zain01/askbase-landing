@@ -12,7 +12,7 @@ never call them. Choose a model that supports tool calls and JSON output under *
 Open **Settings → Integrations** as an owner or admin and choose **Connect** beside Firecrawl or Context.dev. **Tools → Add tool**
 opens the same setup. If you only need to import a public page, try the [built-in reader](/docs/guides/sources/#import-web-pages) first.
 
-1. Both apps support search and reading. Only Context.dev has **Company lookup**. Copy a key from the
+1. Both apps support search, reading, mapping, crawling and research. Only Context.dev has **Company lookup**. Copy a key from the
    [Firecrawl account](https://www.firecrawl.dev/app/api-keys) or [Context.dev dashboard](https://www.context.dev/dashboard) and enter it.
 2. Optionally turn on **Allowed websites** and add up to 20 exact HTTPS origins, such as
    `https://docs.example.org`. Use **Add website** for each origin. Leave out paths, queries and wildcards.
@@ -53,8 +53,7 @@ organization gets `WEB_RATE_LIMIT` web attempts per minute.
 - With **Company lookup**, ask “What does example.com do?”.
 
 Select an app in **Tools** to open its page, where you switch its tools, change its limits, test it or replace its key. Changes apply to the
-next Draft message, including in an existing chat. The switch beside **Website crawling** pauses every web tool without changing
-your choices. Parallel calls share the four-call total for the turn.
+next Draft message, including in an existing chat. Parallel calls share the turn's web call limit.
 
 ## What is sent out
 

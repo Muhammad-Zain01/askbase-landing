@@ -24,7 +24,9 @@ The version keeps the definitions you selected. Draft switches affect Draft chat
 
 ## Save a version as a new version
 
-Choose **Save as new version** from a version's menu to try different instructions, chat model, passages per search or tools against the same knowledge. It reuses the snapshot without reindexing. Review the restored read operations and select any writes again. Saving makes this the latest version, so check the channel impact here too.
+Choose **Save as new version** from a version's menu to try different instructions, chat model, passages per search or tools against the same knowledge. It reuses the snapshot without reindexing. Review the restored read operations and select any writes again. Saving makes this the latest version, so check the channel impact here too. Turn on **Move pinned channels to the new version** to take along channels pinned to the one you started from.
+
+Choose a version's name to open its page, with its settings, channels and tools. You can pick other tools there and save them as a new version.
 
 To include new documents, change chunking or switch embedding models, publish from Draft instead. **Rename** changes only the name and note.
 
@@ -41,7 +43,8 @@ A new organization starts with Web chat and API switched off. Choose a channel o
 - [Web chat](/docs/guides/web-chat/) gives you a standalone page.
 - [Widget](/docs/guides/widget/) adds a chat button to a website.
 - [API](/docs/api/authentication/) lets a server ask questions using a key.
-- [Slack and Gmail](/docs/guides/messaging/) answer messages from allowed senders.
+- [Slack, Gmail and Telegram](/docs/guides/messaging/) answer messages from allowed senders.
+- [Vapi](/docs/guides/voice/) answers phone calls.
 
 ## Test the hosted link
 

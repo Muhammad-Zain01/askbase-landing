@@ -42,15 +42,15 @@ export default defineConfig({
         },
         {
           label: 'Channels',
-          items: ['docs/guides/web-chat', 'docs/guides/widget', 'docs/guides/messaging', 'docs/guides/visitors'],
+          items: ['docs/guides/web-chat', 'docs/guides/widget', 'docs/guides/messaging', 'docs/guides/voice', 'docs/guides/visitors'],
         },
         {
           label: 'Tools & integrations',
-          items: ['docs/guides/web-tools', 'docs/guides/twenty', 'docs/guides/remote-tools'],
+          items: ['docs/guides/web-tools', 'docs/guides/twenty', 'docs/guides/monid', 'docs/guides/remote-tools'],
         },
         {
           label: 'Workspace',
-          items: ['docs/guides/dashboard', 'docs/guides/teams'],
+          items: ['docs/guides/dashboard', 'docs/guides/observability', 'docs/guides/teams'],
         },
         {
           label: 'API reference',

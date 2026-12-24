@@ -5,7 +5,7 @@ description: Connect shared services and choose the tools available in Draft cha
 
 A **Custom API** tool makes one HTTPS request that you configure, such as looking up an order or submitting a support ticket.
 
-Owners and admins connect services from **Tools → Add tool**. For Twenty, use its [ready-made tools](/docs/guides/twenty/) instead.
+Owners and admins connect services from **Tools → Add tool**. [Twenty](/docs/guides/twenty/) and [Monid](/docs/guides/monid/) bring ready-made tools.
 Each organization has its own connections. Everyone in the organization can use an enabled tool
 in Draft chat. A published version uses a service only if you chose its operation when you published or saved
 the version. Evaluations always read indexed knowledge only.
@@ -41,8 +41,8 @@ everyone who can reach that channel may make the change.
 ## Manage access
 
 Use the **Draft chat** switches in **Tools** to pause individual operations without losing the connection.
-To rotate a token or key, open the connection from its row menu in **Tools** (**Configure**) and choose **Replace
-credentials**. Versions keep using it. You can edit the endpoint and parameters on the same page. A changed request is switched
+To rotate a token or key, open the connection from its row menu in **Tools** (**Configure**), enter the new **Secret value** in
+the **Request** tab and save. Versions keep using the connection. You can edit the endpoint and parameters on the same page. A changed request is switched
 off until you review it, and versions stop using it until you publish or save one with the new request.
 A version keeps the operation as it was when you chose it. If the service is removed, the operation disappears
 from that version's answers.

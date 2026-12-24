@@ -7,7 +7,7 @@ Pick a target at the top of **Chat**. **Draft** uses saved workspace changes. **
 
 ## How an answer is made
 
-For a question about your documents, the assistant searches for related passages. This is called **retrieval**. It can search again with different words or use another enabled tool. A greeting may need no search at all. A turn allows four tool calls and five model calls within 60 seconds.
+For a question about your documents, the assistant searches for related passages. This is called **retrieval**. It can search again with different words or use another enabled tool. A greeting may need no search at all. A turn allows four tool calls and five model calls within 60 seconds. While [Monid](/docs/guides/monid/) is on, Draft chat allows eight and nine.
 
 An admin can turn off **Tools → Knowledge retrieval** for Draft chat without deleting the files. For published answers, check the [tools selected for that version](/docs/guides/publishing/#choose-the-tools-of-a-version).
 

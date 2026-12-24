@@ -14,7 +14,7 @@ You need an owner or admin in AskBase and access to your website's HTML. Visitor
 
 2. Under **Allowed websites**, enter your website's exact origin, such as `https://shop.example.com`. Use **Add website** for more sites, up to 20. For local testing, include the port, for example `http://localhost:3000`. Leave out paths and wildcards. Choose **Save changes**.
 
-3. Under **Appearance**, [set the title, greeting, icon and header links](/docs/guides/web-chat/#customize-the-appearance). Select a bottom corner and button shape. Turn off **Focus the question box on first open** if you want to avoid opening the phone keyboard immediately.
+3. Under **Appearance**, [set the title, greeting, icon and header links](/docs/guides/web-chat/#customize-the-appearance). Select a bottom corner, the distance from it, the button shape and how round the button and chat box are. Turn off **Focus the question box on first open** if you want to avoid opening the phone keyboard immediately.
 
 4. Choose **Preview**. Close and reopen the button to check the layout. Choose **Back to editing → Save changes**. Save any widget-specific **Instructions** separately.
 
@@ -31,6 +31,8 @@ Open AskBase at its public address and copy **Install widget → Embed code**. P
 ```html
 <script src="https://askbase.example.com/askbase-widget.js" data-assistant="YOUR_WIDGET_ID" defer></script>
 ```
+
+To try the saved widget before installing it, turn it on and choose **Open test page**. This is a real chat that uses your model. The page does not check **Allowed websites**.
 
 Turn on the widget, reload your website and ask a question you tested in Draft. Check a phone-size screen too. You can change the appearance later without copying the snippet again.
 

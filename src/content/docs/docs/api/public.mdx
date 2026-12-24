@@ -235,7 +235,7 @@ response.raise_for_status()
 
 ## Widget button settings
 
-The embed script loads `GET /api/v1/public/widgets/{channel_id}/launcher` before opening chat. It can return preset values for color, icon, shape and side. An empty object uses the default button. Check the widget channel itself to see whether it can answer. The button can appear even when the channel is off.
+The embed script loads `GET /api/v1/public/widgets/{channel_id}/launcher` before opening chat. It can return the button's color, icon, shape and side, and the sizes `spacing`, `button_radius` and `panel_radius` in pixels. An empty object uses the default button. Check the widget channel itself to see whether it can answer. The button can appear even when the channel is off.
 
 ## Presence
 

@@ -15,9 +15,9 @@ An exchange pairs a question and a completed reply. **Active conversations** cou
 
 ## Find questions worth reviewing
 
-**Unanswered questions** counts replies where the assistant reported insufficient information. A wrong answer can still count as answered. Open [Conversations](/docs/guides/visitors/) and check negative feedback too.
+**Unanswered questions** counts replies where the assistant reported insufficient information. A wrong answer can still count as answered. Choose **Review unanswered** or **Review not helpful** to open those messages in [Conversations](/docs/guides/visitors/).
 
-If the answer appears outdated, check **Versions in use**. Each enabled channel shows whether it [follows the latest version or stays pinned](/docs/guides/publishing/#publish-a-version).
+If the answer appears outdated, check **Live channels**. Each enabled channel shows whether it [follows the latest version or stays pinned](/docs/guides/publishing/#publish-a-version).
 
 ## Understand usage and spend
 

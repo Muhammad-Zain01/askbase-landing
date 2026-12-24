@@ -27,6 +27,7 @@ Error text never includes your documents, prompts, keys or the provider's own me
 | `200` | Success. For questions, also read `status` |
 | `204` | Success with no body |
 | `401` | Missing or invalid API key |
+| `403` | The key belongs to a different kind of channel |
 | `404` | Assistant unavailable, or unknown exchange |
 | `409` | The answer to rate is still being generated |
 | `422` | Missing, invalid or unexpected field. Fix it before retrying |
@@ -36,4 +37,4 @@ Error text never includes your documents, prompts, keys or the provider's own me
 
 ## What to retry
 
-For `429`, wait for the next [rate limit window](/docs/api/rate-limits/). Resolve the cause of `401`, `404` or `422` before trying again. For a timeout, `502` or `503`, [check the saved result](/docs/troubleshooting/#the-model-provider-request-failed) and the connected service before sending a question again. A retry counts as a new question and can repeat a write.
+For `429`, wait for the next [rate limit window](/docs/api/rate-limits/). Resolve the cause of `401`, `403`, `404` or `422` before trying again. For a timeout, `502` or `503`, [check the saved result](/docs/troubleshooting/#the-model-provider-request-failed) and the connected service before sending a question again. A retry counts as a new question and can repeat a write.

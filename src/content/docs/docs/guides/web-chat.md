@@ -15,7 +15,7 @@ Choose **Web chat** for a link you can share in an email or a help article. For 
 
 **Appearance** is available for both Web chat and Widget. You can preview while the channel is off.
 
-- Pick an **Accent color** and **Icon**. Choose **White** or **Accent color** for a visible **Header**.
+- Pick an **Accent color** and **Icon**. Choose **Custom** to enter your brand color. Choose **White** or **Accent color** for a visible **Header**.
 - Choose a **Public title** (or **Widget title**) such as “Returns help”. Leaving this blank uses your organization name. The channel name in the workspace stays the same.
 - Write a short **Welcome message**, such as “What would you like to know about returns?” This is the greeting people see before they ask a question.
 - Choose **Add link** to put up to two public HTTPS links in the header. Try “Contact us” and “Return policy”. Links open in a new tab. **Hidden** keeps the saved links and hides them from visitors.

@@ -53,6 +53,9 @@ Run these from the checkout, as the user who installed it.
 | `./setup.sh backup` | Stop briefly, take a snapshot and restart |
 | `./setup.sh update` | Back up, fast-forward a clean Git checkout and rebuild |
 
+When a newer release is out, owners and admins see a notice in the sidebar with its release notes and the update command. The
+account menu shows the version you run. The check sends nothing about your installation, and `ASKBASE_UPDATE_CHECK=off` stops it.
+
 For a port conflict, change `ASKBASE_PORT`, `ASKBASE_POSTGRES_PORT`, `ASKBASE_REDIS_PORT` or `ASKBASE_QDRANT_PORT` in `.env` and run
 `./setup.sh` again. Never run two installations against the same data directory.
 

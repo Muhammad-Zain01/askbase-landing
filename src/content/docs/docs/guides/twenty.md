@@ -40,17 +40,18 @@ example `http://localhost:3001`. When AskBase runs in Docker, `localhost` is the
 
 A note is not linked to a person or company, and an opportunity is not linked to a company. For custom objects or other fields, use a [Custom API](/docs/guides/remote-tools/).
 
+## Try a tool
+
+Owners and admins can open the **Test** tab on Twenty's page and run any of its tools, also one that is off. Creating and
+updating there change real records, so use a test record. A delete shows the record and asks before it removes it.
+
 ## Who can use the tools
 
-Only signed-in members can use them, in Draft chat and on versions that include them. Visitors, API keys, Slack, Gmail and
-Telegram never get them.
+Only signed-in members can use them, in Draft chat and on versions that include them. Visitors, API keys, phone calls, Slack,
+Gmail and Telegram never get them.
 
-The one exception is **Create a person**. To let people on your public channels add themselves:
-
-1. Open Twenty in **Tools** and check **Allow visitors** under **Create a person**.
-2. Include the tool in the version your channel serves.
-
-Unchecking it applies at once to every version.
+The one exception is **Create a person**. People on a public channel can add themselves when the version that channel serves
+includes it. Phone calls never can. To keep it off a channel, choose a version without it on that channel's page.
 
 ## Manage the connection
 
