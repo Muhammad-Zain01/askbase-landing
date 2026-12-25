@@ -41,7 +41,7 @@ everyone who can reach that channel may make the change.
 ## Manage access
 
 Use the **Draft chat** switches in **Tools** to pause individual operations without losing the connection.
-To rotate a token or key, open the connection from its row menu in **Tools** (**Configure**), enter the new **Secret value** in
+To rotate a token or key, open the tool from its card in **Tools**, enter the new **Secret value** in
 the **Request** tab and save. Versions keep using the connection. You can edit the endpoint and parameters on the same page. A changed request is switched
 off until you review it, and versions stop using it until you publish or save one with the new request.
 A version keeps the operation as it was when you chose it. If the service is removed, the operation disappears

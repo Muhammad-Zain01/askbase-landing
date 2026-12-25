@@ -45,7 +45,7 @@ disconnecting do not remove it.
 | `failed` | The answer ended in an error |
 | `cancelled` | Someone stopped the chat |
 
-Slack, Gmail and Telegram answers that continue after a restart are also marked `resumed`.
+Slack, Gmail, Telegram and WhatsApp answers that continue after a restart are also marked `resumed`.
 
 ## When Langfuse is slow or down
 

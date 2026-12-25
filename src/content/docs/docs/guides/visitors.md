@@ -3,8 +3,8 @@ title: Conversations
 description: Review conversations and feedback, and turn questions into tests.
 ---
 
-Every answer from the hosted page, widget, API, Vapi, Slack, Gmail and Telegram is saved with its question, channel, status,
-version, sources and feedback. Slack, Gmail and Telegram can also retain a sender identifier. Treat transcripts as private since visitors may include personal information in their messages.
+Every answer from the hosted page, widget, API, Vapi, Slack, Gmail, Telegram and WhatsApp is saved with its question, channel, status,
+version, sources and feedback. Slack, Gmail, Telegram and WhatsApp can also retain a sender identifier. Treat transcripts as private since visitors may include personal information in their messages.
 
 ## Review
 

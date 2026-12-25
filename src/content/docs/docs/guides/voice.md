@@ -15,7 +15,7 @@ description: Let your assistant answer phone calls through a Vapi Custom LLM.
 1. In AskBase choose **Channels → Add channel → Vapi** and enter a name. Copy the key now. It is shown only once.
 2. In the Vapi Dashboard open **Integrations → Custom LLM**, paste the key into **API Key** and save.
 3. Open your Vapi assistant's model settings and choose **Custom LLM**. Paste the **Model** and **Custom LLM URL** from AskBase. The URL looks like `https://askbase.example.com/api/v1/vapi`.
-4. Write a **First Message** in Vapi and save the same text as the **Greeting** on the channel's **Vapi** tab. Leave Vapi's system prompt and tools empty, because AskBase does not read them.
+4. Write a **First Message** in Vapi and save the same text as the **Greeting** on the channel's **Settings** tab. Leave Vapi's system prompt and tools empty, because AskBase does not read them.
 5. Publish in Vapi and turn the channel on in AskBase. Choose **Talk** in Vapi and ask a question.
 
 ## What callers hear

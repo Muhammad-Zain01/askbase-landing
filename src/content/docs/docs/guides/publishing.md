@@ -43,7 +43,7 @@ A new organization starts with Web chat and API switched off. Choose a channel o
 - [Web chat](/docs/guides/web-chat/) gives you a standalone page.
 - [Widget](/docs/guides/widget/) adds a chat button to a website.
 - [API](/docs/api/authentication/) lets a server ask questions using a key.
-- [Slack, Gmail and Telegram](/docs/guides/messaging/) answer messages from allowed senders.
+- [Slack, Gmail, Telegram and WhatsApp](/docs/guides/messaging/) answer messages from allowed senders.
 - [Vapi](/docs/guides/voice/) answers phone calls.
 
 ## Test the hosted link
