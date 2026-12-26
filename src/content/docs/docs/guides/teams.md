@@ -14,7 +14,7 @@ Each organization has one assistant. Use a second organization for a separate bo
 | --- | --- |
 | Member | Add sources, chat, read versions and history, promote visitor questions, run evaluations, see the team |
 | Admin | Also publish, pin channels to versions, manage channels, tools, settings and keys, rename the organization, manage members and admins |
-| Owner | Also change or remove owners |
+| Owner | Also change or remove owners, and create [keys for agents](/docs/guides/agents/) |
 
 The person who creates an organization is its founding owner and cannot be removed.
 

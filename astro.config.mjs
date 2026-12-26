@@ -50,7 +50,7 @@ export default defineConfig({
         },
         {
           label: 'Workspace',
-          items: ['docs/guides/dashboard', 'docs/guides/observability', 'docs/guides/teams'],
+          items: ['docs/guides/dashboard', 'docs/guides/agents', 'docs/guides/observability', 'docs/guides/teams'],
         },
         {
           label: 'API reference',

@@ -14,7 +14,7 @@ A user who is not a member gets `404` for an organization, the same as for one t
 | --- | --- |
 | Passwords | Salted scrypt hashes |
 | Session tokens | SHA-256 digests; the cookie is `HttpOnly` and `SameSite=Lax` |
-| Response API keys | SHA-256 digests, shown once |
+| API keys for channels and agents | SHA-256 digests, shown once |
 | Model provider, web tool, channel, connector and Langfuse secrets | Encrypted per organization |
 
 ## Public access
