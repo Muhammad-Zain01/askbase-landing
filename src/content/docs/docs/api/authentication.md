@@ -23,7 +23,7 @@ AskBase shows the full key only when you create it. If you lose it, revoke it an
 Authorization: Bearer ab_xxxxxxxxxxxxxxxxxxxx
 ```
 
-See every key, what it can reach and its last use under **Settings → API keys**.
+See these keys, their channels and their last use under **Settings → API keys**. Keys for Claude Code and other agents are under **Settings → MCP**.
 
 Keep the key on your server, for example in `ASKBASE_API_KEY`. Never put it in browser or mobile code; use the
 [widget](/docs/guides/widget/) there.

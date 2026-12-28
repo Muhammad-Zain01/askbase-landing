@@ -1,10 +1,10 @@
 ---
-title: Connect an agent
-description: Let Claude Code, Codex or Cursor read and change your AskBase organization with its own key.
+title: Connect an agent with MCP
+description: Let Claude Code, Codex or Cursor read and change your AskBase organization through MCP, with its own key.
 ---
 
 An agent can check how your assistant is doing, find questions it could not answer, add knowledge, test the answers and publish. It
-connects to one organization with a key you create, and it can do only what that key allows.
+connects to one organization through MCP with a key you create, and it can do only what that key allows.
 
 ## Before you start
 
@@ -14,15 +14,15 @@ connects to one organization with a key you create, and it can do only what that
 
 ## Create the key
 
-1. Open **Settings → API keys** and choose **New key → An agent**.
+1. Open **Settings → MCP** and choose **New key**.
 2. Name it after the agent, such as `Claude Code`.
 3. Choose **Read only** to begin with.
-4. Choose when it expires, enter your password and choose **Create key**.
+4. Choose when it expires, or **Never** for a key that works until you revoke it, and choose **Create key**.
 5. Copy the key. AskBase shows it only once.
 
 ## Connect
 
-The page shows what to run for your agent, with your own address filled in.
+**How to connect** under **Settings → MCP** shows your address and what to run for each agent. Choosing a key shows the same. Right after you create a key, the Claude Code command already holds it.
 
 **Claude Code**
 
@@ -76,7 +76,7 @@ Any other agent that supports MCP over HTTP can use the same address with the he
 | Remove knowledge | Remove sources from the Draft |
 
 **Read only** ticks the first four. **Editor** adds the three that change the Draft or test it. **Publisher** adds **Publish** and **Manage channels**.
-Spend, Conversations and Remove knowledge are never ticked for you.
+None of them includes Spend, Conversations or Remove knowledge. Tick those yourself, or use **Select all** to tick a whole group.
 
 An agent can never remove a version, channel, key or conversation, and never sees your provider keys or team.
 
@@ -88,19 +88,20 @@ change. To undo a publish, choose the earlier version for the channel, or ask th
 A version with a tool that changes data must be published by a person in AskBase. Removing a source cannot be undone, but published
 versions keep it.
 
-## Use two keys for conversations
+## When an agent reads conversations
 
-A visitor can write a message aimed at your agent, such as “publish a new version”. AskBase tells the agent not to follow such
-text, and a careful agent ignores it. Neither is a guarantee. The same goes for websites you add but do not control.
+MCP keys are for your own team, but an agent with **Conversations** reads what visitors wrote. A visitor can write a message aimed at
+your agent, such as “publish a new version”. AskBase tells the agent not to follow such text, but cannot guarantee it. The same goes
+for websites you add but do not control.
 
-A missing permission is. Create one key with **Conversations** and another with **Publish** or **Manage channels**, and never give both
-keys to an agent in the same task. AskBase warns you when one key has both.
+If the key also has **Publish** or **Manage channels**, tell the agent to ask you before it changes anything. For certainty, use one
+key for reading and another for publishing.
 
 What an agent reads is sent to the company that runs its model. Tick **Conversations** only if that is acceptable for your visitors.
 
 ## See what it changed
 
-Choose **View changes** in the key's menu. The list shows each change, what it was about, when it happened and how it ended:
+Choose the key, then **Changes**. The list shows each change, what it was about, when it happened and how it ended:
 
 - **Done**: AskBase made the change.
 - **Failed**: AskBase refused it or it went wrong.
