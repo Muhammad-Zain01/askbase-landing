@@ -9,7 +9,6 @@ import {FileTree} from '@astrojs/starlight/components';
 | Web app | React, TypeScript, Vite, Tailwind CSS |
 | API | FastAPI, SQLAlchemy, Alembic, PostgreSQL |
 | Agent | LangChain `create_agent` on LangGraph |
-| Evaluation | Ragas |
 | Vectors | Qdrant |
 | Jobs | Celery worker with Redis |
 | Deployment | Docker Compose |
@@ -23,7 +22,7 @@ import {FileTree} from '@astrojs/starlight/components';
 3. **Publish.** The draft's points and vectors are copied into a new snapshot collection without embedding again,
    and a named version is recorded over it. Saving a version as a new version records another version over the same
    snapshot and writes nothing to Qdrant.
-4. **Evaluate.** The worker runs approved questions through the same answer pipeline and scores them.
+4. **Evaluate.** The worker runs approved questions through the same answer pipeline, and a model compares each answer with the approved one.
 
 ## Vector collections
 

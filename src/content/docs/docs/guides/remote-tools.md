@@ -8,7 +8,7 @@ A **Custom API** tool makes one HTTPS request that you configure, such as lookin
 Owners and admins connect services from **Tools → Add tool**. [Twenty](/docs/guides/twenty/) and [Monid](/docs/guides/monid/) bring ready-made tools.
 Each organization has its own connections. Everyone in the organization can use an enabled tool
 in Draft chat. A published version uses a service only if you chose its operation when you published or saved
-the version. Evaluations always read indexed knowledge only.
+the version. [Evaluations](/docs/guides/evaluations/#test-the-tools) practise a service that changes data, unless you choose otherwise.
 
 Use a trusted service that everyone in the organization may use in the same way. Give it a dedicated service
 token or key with no more rights than the tool needs. Keep personal accounts and services with individual

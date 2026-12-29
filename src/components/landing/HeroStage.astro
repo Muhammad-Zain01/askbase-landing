@@ -88,14 +88,12 @@ const nav = [
       <p class="card-title">Evaluation report <span class="tag">Sample</span></p>
       <dl>
         {[
-          ['Faithfulness', 0.94],
-          ['Factual correctness', 0.88],
-          ['Context recall', 0.91],
-          ['Recall@5', 0.86],
+          ['Passed', 18],
+          ['Failed', 2],
         ].map(([label, value]) => (
           <div>
             <dt>{label}</dt>
-            <dd><span class="meter"><span style={`--v:${value}`} data-meter></span></span><span class="num">{Number(value).toFixed(2)}</span></dd>
+            <dd><span class="meter"><span style={`--v:${Number(value) / 20}`} data-meter></span></span><span class="num">{value} of 20</span></dd>
           </div>
         ))}
       </dl>

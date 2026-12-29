@@ -29,9 +29,9 @@ A follow-up can continue a conversation only on the same channel.
 ## Turn a question into a test
 
 1. Choose **Use as a test** on a completed exchange. Check the question for any private details.
-2. Select a ready **Document**. Check any suggested source yourself.
-3. For **Expected result**, choose **The documents answer it** or **The documents do not answer it**. For the second option, describe how the assistant should acknowledge the missing information.
-4. Write the **Reference answer** in your own words. Select **Add to evaluation questions**, then [review and approve the question](/docs/guides/evaluations/#prepare-questions).
+2. Choose whether the answer was **Good** or **Bad**. A good one becomes the answer to expect.
+3. For a bad one, write the **Good answer** or select **Draft from documents**. You can also leave it empty and write it later.
+4. Select **Add question**, then [check and approve it](/docs/guides/evaluations/#prepare-questions).
 
 ## Retention
 

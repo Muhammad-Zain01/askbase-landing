@@ -35,7 +35,7 @@ const chapters = [
     id: 'evaluations',
     label: 'Evaluations',
     title: 'Measure quality before you publish',
-    body: 'Run approved questions against the draft or any version. Ragas scores answers, Recall, MRR and nDCG score retrieval.',
+    body: 'Run approved questions against the draft or any version. See what passed, what failed and the likely cause.',
     link: {href: '/docs/guides/evaluations/', label: 'How evaluations work'},
   },
   {
@@ -78,11 +78,11 @@ const spots: Record<string, Array<[number, number, number, number]>> = {
     [37.9, 79.2, 14, 4.1],
     [75, 35.8, 22.6, 24.2],
   ],
-  evaluations: [[72.2, 12.4, 11.6, 4.8]],
+  evaluations: [[86.2, 12.4, 11.6, 4.8]],
   versions: [[86, 12.4, 11.8, 4.8]],
   visitors: [[20.6, 37.9, 76.6, 6.5]],
 };
-const cursors: Record<string, [number, number]> = {evaluations: [80, 15.5], versions: [94, 15.5]};
+const cursors: Record<string, [number, number]> = {evaluations: [94, 15.5], versions: [94, 15.5]};
 
 // A tiny one-pass highlighter for the code shown in the scenes.
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -125,21 +125,18 @@ const ranks = [
   {rank: 3, chunk: 5, score: 0.298},
   {rank: 4, chunk: 7, score: 0.264},
 ];
-const ragas = [
-  ['Faithfulness', 0.94],
-  ['Factual correctness', 0.88],
-  ['Context precision', 0.83],
-  ['Context recall', 0.91],
-] as const;
-const retrieval = [
-  ['Recall@5', '0.86'],
-  ['MRR@5', '0.79'],
-  ['nDCG@5', '0.81'],
+const results = [
+  {question: 'How long is the free trial?', passed: true},
+  {question: 'Can I pay yearly?', passed: true},
+  {question: 'Do you offer a mobile app?', passed: false},
+];
+const totals = [
+  ['Passed', '4'],
+  ['Failed', '1'],
 ];
 const compare = [
-  ['Faithfulness', '0.94', '0.89'],
-  ['Context recall', '0.91', '0.84'],
-  ['Recall@5', '0.86', '0.80'],
+  ['Passed', '4', '3'],
+  ['Failed', '1', '2'],
 ];
 const webTools = ['Search', 'News', 'Read page', 'Map site', 'Crawl', 'Research', 'Company lookup'];
 const rail = [
@@ -306,16 +303,13 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                     <p class="ov-head"><strong>Report · Draft</strong><span class="tag">Sample</span></p>
                     <div class="progress"><span data-progress></span></div>
                     <p class="soft small"><span data-count="5">5</span> of 5 approved questions</p>
-                    <dl class="ragas">
-                      {ragas.map(([label, value]) => (
-                        <div data-row>
-                          <dt>{label}</dt>
-                          <dd><span class="meter"><span style={`--v:${value}`} data-meter></span></span><span class="mono" data-count={value.toFixed(2)}>{value.toFixed(2)}</span></dd>
-                        </div>
+                    <ul class="results">
+                      {results.map(({question, passed}) => (
+                        <li data-row><span>{question}</span><span class={passed ? 'badge good' : 'badge warn'}>{passed ? 'Passed' : 'Failed'}</span></li>
                       ))}
-                    </dl>
-                    <dl class="retrieval">
-                      {retrieval.map(([label, value]) => (
+                    </ul>
+                    <dl class="totals">
+                      {totals.map(([label, value]) => (
                         <div data-row>
                           <dt>{label}</dt>
                           <dd data-count={value}>{value}</dd>
@@ -333,7 +327,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                         ))}
                       </tbody>
                     </table>
-                    <p class="up" data-pop>The draft scores higher on each one</p>
+                    <p class="up" data-pop>1 fixed, 0 broke</p>
                   </div>
                 </>
               )}
@@ -399,7 +393,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
                     <p class="bubble visitor" data-bubble>Do you offer a mobile app?</p>
                     <p class="bubble bot" data-bubble>I could not find that in the documents. <span class="badge warn" data-pop>no_answer</span></p>
                     <div class="promote" data-promote>
-                      <p class="label">Reference answer</p>
+                      <p class="label">Good answer</p>
                       <p class="field"><span data-type="There is no mobile app yet. Larkwell runs in any modern browser.">There is no mobile app yet. Larkwell runs in any modern browser.</span></p>
                       <span class="key" data-key>Use as a test</span>
                     </div>
@@ -467,8 +461,7 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
         tl.from(spots, {autoAlpha: 0, scale: 1.2}, '<')
           .from(cards[0], {y: 40, autoAlpha: 0})
           .from(one('[data-progress]'), {scaleX: 0, duration: 0.9, ease: 'power1.inOut'})
-          .from($('[data-row]', cards[0]), {y: 10, autoAlpha: 0, stagger: 0.07}, '-=0.5')
-          .from($('[data-meter]', cards[0]), {scaleX: 0, stagger: 0.08, duration: 0.8}, '<');
+          .from($('[data-row]', cards[0]), {y: 10, autoAlpha: 0, stagger: 0.07}, '-=0.5');
         counts(cards[0]);
         tl.from(cards[1], {y: 40, autoAlpha: 0})
           .from($('[data-row]', cards[1]), {x: 12, autoAlpha: 0, stagger: 0.1}, '-=0.2')
@@ -1272,38 +1265,33 @@ const cursorIcon = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 
     background: var(--good);
     transform-origin: left;
   }
-  .ragas {
+  .results {
     display: grid;
-    gap: 0.375rem;
-    margin: 0.75rem 0;
-  }
-  .ragas div {
-    display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    align-items: center;
     gap: 0.5rem;
+    margin: 0.75rem 0;
+    padding: 0;
+    list-style: none;
   }
-  .ragas dt {
+  .results li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     color: var(--ink-soft);
     font-size: 0.75rem;
   }
-  .ragas dd {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .retrieval {
+  .totals {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem;
     padding-top: 0.75rem;
     border-top: 1px solid var(--rule);
   }
-  .retrieval dt {
+  .totals dt {
     color: var(--muted);
     font: 0.6875rem var(--mono);
   }
-  .retrieval dd {
+  .totals dd {
     font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: -0.02em;

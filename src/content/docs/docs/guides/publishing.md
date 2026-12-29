@@ -20,7 +20,7 @@ Under **Tools for published answers**, Knowledge starts selected. Web search cap
 
 Check the destination and method for each operation. A [Custom API](/docs/guides/remote-tools/) write can change real data for anyone who can access that channel.
 
-The version keeps the definitions you selected. Draft switches affect Draft chat. Removing a connection stops published versions from using its operations. Evaluations use indexed knowledge only.
+The version keeps the definitions you selected. Draft switches affect Draft chat. Removing a connection stops published versions from using its operations. An [evaluation](/docs/guides/evaluations/) of the version uses the same tools.
 
 ## Save a version as a new version
 

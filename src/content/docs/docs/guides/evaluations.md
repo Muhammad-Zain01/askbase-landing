@@ -1,66 +1,78 @@
 ---
 title: Evaluations
-description: Check the draft or a version against questions with known answers.
+description: Ask your assistant questions with known answers and see which ones pass or fail.
 ---
+
+An evaluation asks your assistant a list of questions and compares each answer with a **good answer** you approved.
+Every question passes or fails, and the report shows what was missed, wrong or made up.
 
 Start with two questions about the [sample return policy](/docs/quickstart/#add-a-sample-document). Check both a fact and a gap.
 
-- **How long can I wait to return an item?** Expect 30 days from delivery.
-- **Who pays return shipping?** Expect the assistant to say the policy doesn't specify this.
+- **How long can I wait to return an item?** The good answer is 30 days from delivery.
+- **Who pays return shipping?** The policy doesn't say, so choose **Say it doesn't know**.
 
-Evaluations test indexed knowledge only. Test live tools and channel-specific instructions separately.
+An evaluation uses the same tools as the draft or version it tests. Test channel instructions separately.
 
 ## Prepare questions
 
-In **Evaluations → Questions**, choose an indexed document. Write a question and reference answer,
-or generate suggestions from the document's passages. Generated questions are checked against the passages they came from, with quotes verified word for word,
-and wait for your approval. Start with a small batch and check the provider pricing before generating. The number requested is an upper limit. A short source may yield fewer useful questions.
+Open **Evaluations → Questions**. There are three ways to add questions:
 
-Compare each suggested answer with the source, edit it if needed and approve the questions you want to run.
-You can grade evidence passages as partially or directly relevant. Those labels drive the ranking metrics.
+- **Generate questions** writes them from the documents you choose. Every source is quoted word for word. A short document may
+  give fewer questions than you asked for.
+- **Add question** lets you write one. **Draft from documents** suggests a good answer with its sources, or tells you that your
+  documents do not answer the question.
+- **Use as a test** turns a [visitor conversation](/docs/guides/visitors/#turn-a-question-into-a-test) into a question.
+
+Check the good answer of each question, then select **Approve**. Only approved questions run.
+
+## Test the tools
+
+**Evaluations → Configuration** decides what happens when the assistant uses a tool in a test:
+
+| Setting | What happens |
+| --- | --- |
+| Real | The call is sent. Tools that only read start here. |
+| Practice: works | Nothing is sent, and the assistant is told that it worked. Tools that change data start here. |
+| Practice: fails | Nothing is sent, and the assistant is told that the service is down. |
+| Practice: my reply | Nothing is sent, and the assistant gets the text you write. |
+
+A tool that deletes is never sent for real. With another changing tool on **Real**, every run adds or changes real records.
+
+A question can also name an **Expected tool** and the details to send, such as an email address. It then fails when the assistant uses another
+tool, leaves out a detail or makes the same change twice. An empty detail is not checked.
 
 ## Run an evaluation
 
-Choose the draft, to test your latest edits, or a version, to test a published version. Only approved questions
-run. The same agent used by chat retrieves passages and answers each question. Follow progress in **Jobs**.
-The worker processes jobs for one organization in sequence, so indexing may wait for a run to finish.
+Select **Run evaluation** and choose the draft or a version. The same agent that chats with your visitors answers each question.
+Follow the progress on the report page or in **Jobs**. New uploads wait until a run on the draft finishes.
 
-Generation and scoring can use paid model calls. Start with a few questions. Each run saves a snapshot.
-Editing a question later leaves earlier reports unchanged.
+Generating, drafting and running use paid model calls, so start with a few questions. Choose the model under
+**Evaluations → Configuration**. A report keeps its own copy of the questions, so editing one later changes no earlier report.
 
 ## Read a report
 
-**Reports** shows each question with the generated answer, the reference, the passages retrieved and the judge's
-verdicts and reasons.
-
-## What the scores mean
-
-Open a question to inspect its answer and evidence. Scores range from 0 to 1. Higher is better.
-Ragas uses a model judge for context precision, context recall, faithfulness and factual correctness,
-so these scores can vary between runs.
-
-| Metric | What a low score suggests |
+| Result | Meaning |
 | --- | --- |
-| Context precision | Unhelpful passages appear before useful ones. Check the order of retrieved passages. |
-| Context recall | The retrieved text lacks support for part of the reference answer. Check the judge's verdicts. |
-| Recall@k | Some passages you marked as relevant are missing from the first *k* results. |
-| MRR@k | The first relevant passage ranks late or falls outside the cutoff. |
-| nDCG@k | Highly relevant passages are missing or rank below less useful ones. |
-| Faithfulness | The answer makes claims the retrieved passages do not support. |
-| Factual correctness | The answer misses reference facts or adds conflicting claims. |
-| Expected behavior | Check whether the assistant greeted the visitor or declined an out-of-scope question as expected, without citations. |
+| Passed | The answer says what the good answer says. Other wording and extra true facts are fine. |
+| Failed | A fact is missing or different, the wrong tool was used, or the assistant answered something it should not know. |
+| Not graded | The answer could not be checked, or the service of a real tool was down. This says nothing about your assistant. |
 
-The three ranking metrics use your passage grades and the order of the results. They show **N/A**
-if the question has no labels or a labelled quote cannot be matched in the target.
+Failed questions come first, with one line on what happened. Open one to see what the assistant did right, missed, got wrong or made up,
+and which tools it used. **Made up** is a warning: the assistant had no source for it. **Show sources** holds the passages it read.
+When documents explain the failure, **How to fix it** says what to do:
 
-**N/A** also applies when a metric has no meaningful score, such as faithfulness for a correct refusal.
-**Judge error** means the judge did not return a usable score. Rerun the evaluation to retry.
-Each average includes only questions scored on that metric. Missing scores never count as zero.
+| How to fix it | What to do |
+| --- | --- |
+| It answered without searching your documents | Make the instructions clearer |
+| It had the information but answered wrong | Change the instructions or the chat model |
+| The information exists but was not found | Let the assistant read more passages, or make the document clearer |
+| Your documents disagree | Remove or correct the outdated document |
+| Your documents say something else | Correct the document, or the good answer |
+| Your documents do not say this | Add the missing information |
 
-If an answer misses a detail, check whether the retrieved passages contained it.
-Update your sources or settings and run the same questions again.
+This is a suggestion. Check the passages before you change anything.
 
 ## Compare runs
 
-Two reports are comparable when they asked the same questions, searched the same scope and were graded the same
-way. What was tested may differ, such as draft against version, and AskBase lists the differences.
+A report is compared with the last run of the same draft or version. **Broke** counts questions that passed before and fail now. **Fixed** counts the
+opposite. You can pick another earlier run above the results. Questions you added or edited in between are not compared.
